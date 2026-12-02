@@ -1281,7 +1281,6 @@ function onCategoryUpdate(categoryIdx) {
       ELEMENT_WELCOME_TEXT.classList.add(HIDDEN_CLASS);
     }
   }
-  renderRepoListHeaderHtml();
   renderRepoListHtml();
 }
 
@@ -1393,7 +1392,6 @@ function setVisibleRepo(newValue, shouldPushState) {
   if (!visibleRepo) {
     if (!hasUserVisitedCategoryListPageYet) {
       hasUserVisitedCategoryListPageYet = true;
-      renderRepoListHeaderHtml();
       REPO_SECTION_ELEMENT.innerHTML = '<p>Loading packages…</p>';
       loadRepoIndex()
         .then((repos) => {
