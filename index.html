@@ -1,24 +1,24 @@
 ---
 title: Sustainability Dashboard
 layout: default
-redirect_to: catalog/?category=all
+redirect_to: catalog/
 ---
 
-<meta http-equiv="refresh" content="0; url={{ 'catalog/?category=all' | relative_url }}">
+<meta http-equiv="refresh" content="0; url={{ 'catalog/' | relative_url }}">
 <script>
   // Redirect homepage to catalog with all software view
-  window.location.replace("{{ 'catalog/?category=all' | relative_url }}");
+  window.location.replace("{{ 'catalog/' | relative_url }}");
 </script>
 
 <p class="page-title">
   Opening the catalog...
   <br />
-  <a href="{{ 'catalog/?category=all' | relative_url }}">Continue to the catalog</a>
+  <a href="{{ 'catalog/' | relative_url }}">Continue to the catalog</a>
 </p>
 
 <noscript>
   <p class="page-title">
     Welcome to the CORSA sustainability dashboard—a hub for showcasing the sustainability of scientific open source projects.<br />
-    Please <a href="{{ 'catalog/?category=all' | relative_url }}">visit our catalog</a> to browse all software.
+    Please <a href="{{ 'catalog/' | relative_url }}">visit our catalog</a> to browse all software.
   </p>
 </noscript>

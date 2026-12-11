@@ -238,7 +238,6 @@ $RECYCLE.BIN/
 ### Copied in at deploy time by .github/workflows/pages.yml ###
 /explore/github-data/*-metrics/
 /explore/github-data/intReposInfo.json
-/explore/github-data/intRepos_Topics.json
 /explore/github-data/intRepos_Dependencies.json
 /explore/github-data/dependencyInfo.json
 /explore/github-data/spackPackageDependencies.json
