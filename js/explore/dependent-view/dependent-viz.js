@@ -64,9 +64,9 @@
         get inspSpdx() { return document.getElementById('insp-spdx'); }
     };
 
-    window.switchTab = function(tabId) {
+    window.switchTab = function(tabId, button) {
         document.querySelectorAll('.dv-tab-btn').forEach(b => b.classList.remove('active'));
-        event.target.classList.add('active');
+        (button || document.querySelector(`.dv-tab-btn[data-tab="${tabId}"]`)).classList.add('active');
         
         document.querySelectorAll('.dv-tab-content').forEach(c => c.classList.remove('active'));
         document.getElementById('tab-' + tabId).classList.add('active');
@@ -100,11 +100,19 @@
         const term = document.getElementById('dv-term');
         if (term) {
             const time = new Date().toISOString().split('T')[1].substring(0, 12);
-            let tag = `<span class="dv-log-info">INFO</span>`;
-            if (level === "WARN") tag = `<span class="dv-log-warn">WARN</span>`;
-            if (level === "ERR")  tag = `<span class="dv-log-err">ERR!</span>`;
-            
-            term.innerHTML += `<div class="dv-log-line"><span class="dv-log-time">[${time}]</span> ${tag} ${msg}</div>`;
+            const tags = { WARN: ['dv-log-warn', 'WARN'], ERR: ['dv-log-err', 'ERR!'] };
+            const [tagClass, tagText] = tags[level] || ['dv-log-info', 'INFO'];
+            // msg can carry the ?url= parameter or a file name: text only.
+            const line = document.createElement('div');
+            line.className = 'dv-log-line';
+            const timeEl = document.createElement('span');
+            timeEl.className = 'dv-log-time';
+            timeEl.textContent = `[${time}]`;
+            const tagEl = document.createElement('span');
+            tagEl.className = tagClass;
+            tagEl.textContent = tagText;
+            line.append(timeEl, ' ', tagEl, ' ', String(msg));
+            term.appendChild(line);
             term.scrollTop = term.scrollHeight;
         }
         if(els.phDesc) els.phDesc.textContent = msg;
@@ -184,7 +192,15 @@
 
     window.addEventListener('load', async () => {
         const params = new URLSearchParams(window.location.search);
-        const remoteUrl = params.get('url');
+        let remoteUrl = params.get('url');
+        if (remoteUrl) {
+            try {
+                const parsed = new URL(remoteUrl, window.location.href);
+                remoteUrl = (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : null;
+            } catch (e) {
+                remoteUrl = null;
+            }
+        }
         
         if (remoteUrl) {
             initTerminalLoader();
@@ -373,7 +389,7 @@
             });
             
             for (const org in grouped) {
-                html += `<tr class="dv-org-header"><td colspan="5">${org} (${grouped[org].length} packages)</td></tr>`;
+                html += `<tr class="dv-org-header"><td colspan="5">${escapeHTML(org)} (${grouped[org].length} packages)</td></tr>`;
                 grouped[org].forEach(n => html += buildTableRow(n));
             }
         } else {
@@ -399,14 +415,12 @@
             }
         }
         
-        window[`_node_data_${n.id}`] = n; 
-        
         return `
-            <tr onclick="inspectNode('${n.id}')" style="${currentSelectedNodeId === n.id ? 'background: #1a1a1a;' : ''}">
-                <td class="dv-package-cell">${n.label} ${isFork} ${isLeaf}</td>
-                <td>${d.packageOwner}</td>
-                <td>L${d.depth}</td>
-                <td>${d.stars || 0}</td>
+            <tr data-node-id="${escapeHTML(n.id)}" style="${currentSelectedNodeId === n.id ? 'background: #1a1a1a;' : ''}">
+                <td class="dv-package-cell">${escapeHTML(n.label)} ${isFork} ${isLeaf}</td>
+                <td>${escapeHTML(d.packageOwner)}</td>
+                <td>L${escapeHTML(d.depth)}</td>
+                <td>${escapeHTML(d.stars || 0)}</td>
                 <td>${lastUp}</td>
             </tr>`;
     }
@@ -623,10 +637,11 @@
         
         if (d.paper && els.inspPaper) {
             els.inspPaper.style.display = 'block';
+            const paperUrl = paperLink(d.paper, d.paper.doi);
             els.inspPaper.innerHTML = `
                 <div style="font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; color: #fff;">Cited Work:</div>
-                <div style="font-size: 0.8rem; color: #ccc;">${d.paper.title}</div>
-                <div style="margin-top: 5px;"><a href="${d.paper.url || d.paper.joss_pdf || ('https://doi.org/' + d.paper.doi)}" target="_blank" style="color: #007bff; text-decoration: none; font-size: 0.8rem;">Read Paper</a></div>
+                <div style="font-size: 0.8rem; color: #ccc;">${escapeHTML(d.paper.title)}</div>
+                ${paperUrl ? `<div style="margin-top: 5px;"><a href="${paperUrl}" target="_blank" rel="noopener" style="color: #007bff; text-decoration: none; font-size: 0.8rem;">Read Paper</a></div>` : ''}
             `;
         } else if (els.inspPaper) {
             els.inspPaper.style.display = 'none';
@@ -716,7 +731,7 @@
                 
                 while(currId && loops > 0) {
                     let n = rawGraphData.nodes.find(x => x.id === currId);
-                    if(n) pathArr.unshift(n.label);
+                    if(n) pathArr.unshift(escapeHTML(n.label));
                     
                     let edge = rawGraphData.edges.find(e => e.source === currId);
                     currId = edge ? edge.target : null;
@@ -728,19 +743,20 @@
                 return `
                 <li class="dv-cited-by">
                     <div class="dv-cited-by-chain">
-                        <div>${node.label} <span class="dv-chain-arrow">|</span> Dependency chain: ${pathStr || node.label}</div>
+                        <div>${escapeHTML(node.label)} <span class="dv-chain-arrow">|</span> Dependency chain: ${pathStr || escapeHTML(node.label)}</div>
                     </div>
-                    <button class="dv-btn-small" onclick="focusNodeInGraph('${node.id}')">View in graph</button>
+                    <button class="dv-btn-small" type="button" data-focus-node="${escapeHTML(node.id)}">View in graph</button>
                 </li>`;
             }).join('');
 
+            const paperUrl = paperLink(data.paper, doi);
             html += `
             <div class="dv-citation-card">
-                <h4 class="dv-citation-title">${data.paper.title}</h4>
-                <div class="dv-citation-meta"><strong>Journal:</strong> ${data.paper.journal} | <strong>DOI:</strong> ${doi}</div>
+                <h4 class="dv-citation-title">${escapeHTML(data.paper.title)}</h4>
+                <div class="dv-citation-meta"><strong>Journal:</strong> ${escapeHTML(data.paper.journal)} | <strong>DOI:</strong> ${escapeHTML(doi)}</div>
                 <div class="dv-citation-actions">
-                    <a href="${data.paper.url || data.paper.joss_pdf || ('https://doi.org/' + doi)}" target="_blank">Read Original Paper</a>
-                    <button class="dv-copy-doi" type="button" onclick="navigator.clipboard.writeText('${doi}')">Copy DOI</button>
+                    ${paperUrl ? `<a href="${paperUrl}" target="_blank" rel="noopener">Read Original Paper</a>` : ''}
+                    <button class="dv-copy-doi" type="button" data-copy-doi="${escapeHTML(doi)}">Copy DOI</button>
                 </div>
                 <div class="dv-citation-consumers">
                     <strong>CITED BY DOWNSTREAM CONSUMERS</strong>
@@ -763,4 +779,46 @@
         a.download = `${currentLabel}.spdx.json`;
         document.body.appendChild(a); a.click();
     };
+
+    /** A paper's link: its URL, its JOSS PDF, or its DOI, if http(s). */
+    function paperLink(paper, doi) {
+        return safeUrl(paper.url) || safeUrl(paper.joss_pdf) || (doi ? safeUrl('https://doi.org/' + doi) : '');
+    }
+
+    // Rows and citation buttons are rendered as HTML strings, so their
+    // clicks are handled here rather than with inline handlers.
+    document.addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-node-id]');
+        if (row) { inspectNode(row.dataset.nodeId); return; }
+        const focus = e.target.closest('[data-focus-node]');
+        if (focus) { focusNodeInGraph(focus.dataset.focusNode); return; }
+        const copyDoi = e.target.closest('[data-copy-doi]');
+        if (copyDoi) { navigator.clipboard.writeText(copyDoi.dataset.copyDoi); return; }
+
+        const action = e.target.closest('[data-dv-action]');
+        if (!action) return;
+        const arg = action.dataset.dvArg;
+        switch (action.dataset.dvAction) {
+            case 'switch-tab': switchTab(arg, action); break;
+            case 'load-more': loadMorePackages(); break;
+            case 'search-node': searchNode(); break;
+            case 'zoom': zoomBy(Number(arg)); break;
+            case 'center-root': centerRoot(); break;
+            case 'fit-graph': fitGraph(); break;
+            case 'layout':
+                setGraphLayout(arg);
+                action.closest('details')?.removeAttribute('open');
+                break;
+            case 'export-image': exportImage(); break;
+            case 'explore-node': exploreNode(); break;
+            case 'copy-spdx': e.preventDefault(); copySPDX(); break;
+            case 'download-snippet': downloadSingleSPDX(); break;
+            case 'download-all': downloadAllSPDX(); break;
+        }
+    });
+    [els.listSearch].forEach(el => el && el.addEventListener('input', () => renderMainView()));
+    [els.listSort, els.listDepth, els.toggleGroupOrg, els.toggleLeafNodes]
+        .forEach(el => el && el.addEventListener('change', () => renderMainView()));
+    if (els.graphLimit) els.graphLimit.addEventListener('input', () => updateGraphState());
+    if (els.zoomSlider) els.zoomSlider.addEventListener('input', (e) => setZoom(e.target.value));
 })();

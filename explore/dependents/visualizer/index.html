@@ -53,17 +53,17 @@ body_class: dv-visualizer-page
     <div class="dv-main-layout">
         <div class="dv-content-area">
             <div class="dv-tabs">
-                <button class="dv-tab-btn active" onclick="switchTab('list')">Dependents List</button>
-                <button class="dv-tab-btn" onclick="switchTab('graph')">Network Graph</button>
-                <button class="dv-tab-btn" onclick="switchTab('citations')">Citations</button>
+                <button class="dv-tab-btn active" data-tab="list" data-dv-action="switch-tab" data-dv-arg="list">Dependents List</button>
+                <button class="dv-tab-btn" data-tab="graph" data-dv-action="switch-tab" data-dv-arg="graph">Network Graph</button>
+                <button class="dv-tab-btn" data-tab="citations" data-dv-action="switch-tab" data-dv-arg="citations">Citations</button>
             </div>
 
             <div id="tab-list" class="dv-tab-content active">
                 <div class="dv-toolbar">
-                    <input type="search" id="list-search-input" class="dv-input dv-list-search" placeholder="Search packages or owners..." oninput="renderMainView()">
+                    <input type="search" id="list-search-input" class="dv-input dv-list-search" placeholder="Search packages or owners...">
                     <div class="dv-toolbar-group">
                         <label>Sort by</label>
-                        <select id="list-sort-select" class="dv-input" onchange="renderMainView()">
+                        <select id="list-sort-select" class="dv-input">
                             <option value="stars">GitHub Stars (High to Low)</option>
                             <option value="name">Lexicographical (A-Z)</option>
                             <option value="contributors">Contributors</option>
@@ -72,7 +72,7 @@ body_class: dv-visualizer-page
                     </div>
                     <div class="dv-toolbar-group">
                         <label>Max depth</label>
-                        <select id="list-depth-select" class="dv-input" onchange="renderMainView()">
+                        <select id="list-depth-select" class="dv-input">
                             <option value="10">All Levels</option>
                             <option value="1">Direct (L1) Only</option>
                             <option value="2">Up to L2</option>
@@ -81,10 +81,10 @@ body_class: dv-visualizer-page
                     </div>
                     <div class="dv-toolbar-group dv-check-group" style="flex-direction: row; align-items: center; gap: 15px;">
                         <label class="dv-check-label" style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-                            <input type="checkbox" id="toggle-group-org" onchange="renderMainView()"> Group by Organization
+                            <input type="checkbox" id="toggle-group-org"> Group by Organization
                         </label>
                         <label class="dv-check-label" style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-                            <input type="checkbox" id="toggle-leaf-nodes" onchange="renderMainView()"> Leaf Nodes Only
+                            <input type="checkbox" id="toggle-leaf-nodes"> Leaf Nodes Only
                         </label>
                     </div>
                     <div class="dv-result-count-row">
@@ -108,7 +108,7 @@ body_class: dv-visualizer-page
                         </tbody>
                     </table>
                     <div id="list-load-more" style="text-align: center; padding: 15px; display: none;">
-                        <button class="dv-show-more" onclick="loadMorePackages()">Show 10 more rows</button>
+                        <button class="dv-show-more" data-dv-action="load-more">Show 10 more rows</button>
                     </div>
                 </div>
             </div>
@@ -118,7 +118,7 @@ body_class: dv-visualizer-page
                     <div class="dv-toolbar-group dv-graph-limit-group">
                         <label>Max packages</label>
                         <div class="dv-inline-control">
-                            <input type="range" id="graph-limit" min="10" max="500" value="50" step="10" oninput="updateGraphState()">
+                            <input type="range" id="graph-limit" min="10" max="500" value="50" step="10">
                             <span id="graph-limit-val">50</span>
                         </div>
                     </div>
@@ -127,33 +127,33 @@ body_class: dv-visualizer-page
                         <div class="dv-row">
                             <input type="text" id="node-search" list="node-list" placeholder="Search package name..." class="dv-input" aria-label="Search package name">
                             <datalist id="node-list"></datalist>
-                            <button class="dv-btn-small" onclick="searchNode()">Go</button>
+                            <button class="dv-btn-small" data-dv-action="search-node">Go</button>
                         </div>
                     </div>
 
                     <div class="dv-toolbar-group dv-graph-action-group">
                         <div class="dv-row dv-zoom-row">
-                            <button class="dv-btn-small dv-icon-text-button dv-zoom-out-button" onclick="zoomBy(0.8)" aria-label="Zoom out">
+                            <button class="dv-btn-small dv-icon-text-button dv-zoom-out-button" data-dv-action="zoom" data-dv-arg="0.8" aria-label="Zoom out">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 4.99L19 20.49l-4.99-5v-.79l-.27-.27A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3Zm-3 5.75v1.5h6v-1.5h-6Z"></path></svg>
                             </button>
-                            <input type="range" id="zoom-slider" min="0.05" max="4" step="0.05" value="1" oninput="setZoom(this.value)">
-                            <button class="dv-btn-small dv-icon-text-button dv-zoom-in-button" onclick="zoomBy(1.25)" aria-label="Zoom in">
+                            <input type="range" id="zoom-slider" min="0.05" max="4" step="0.05" value="1">
+                            <button class="dv-btn-small dv-icon-text-button dv-zoom-in-button" data-dv-action="zoom" data-dv-arg="1.25" aria-label="Zoom in">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 4.99L19 20.49l-4.99-5v-.79l-.27-.27A6.47 6.47 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3Zm-.75 3.25v2.5h-2.5v1.5h2.5v2.5h1.5v-2.5h2.5v-1.5h-2.5v-2.5h-1.5Z"></path></svg>
                             </button>
                         </div>
-                        <button class="dv-btn-small" onclick="centerRoot()">Center Root</button>
-                        <button class="dv-btn-small" onclick="fitGraph()">Fit All</button>
+                        <button class="dv-btn-small" data-dv-action="center-root">Center Root</button>
+                        <button class="dv-btn-small" data-dv-action="fit-graph">Fit All</button>
                         <details class="dv-layout-menu">
                             <summary aria-label="Graph layout">
                                 <svg class="dv-layout-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="5" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect><rect x="14" y="16" width="7" height="5" rx="1.5"></rect><path d="M12 8v4"></path><path d="M6.5 16v-4h11v4"></path></svg>
                                 <span class="dv-layout-tooltip">Graph layout</span>
                             </summary>
                             <div class="dv-layout-options">
-                                <button id="btn-view-detailed" class="dv-btn-small dv-btn-active" onclick="setGraphLayout('detailed'); this.closest('details').removeAttribute('open');">Tree</button>
-                                <button id="btn-view-radial" class="dv-btn-small" onclick="setGraphLayout('radial'); this.closest('details').removeAttribute('open');">Radial</button>
+                                <button id="btn-view-detailed" class="dv-btn-small dv-btn-active" data-dv-action="layout" data-dv-arg="detailed">Tree</button>
+                                <button id="btn-view-radial" class="dv-btn-small" data-dv-action="layout" data-dv-arg="radial">Radial</button>
                             </div>
                         </details>
-                        <button class="dv-btn-small" onclick="exportImage()" id="export-png-btn-container">Export PNG</button>
+                        <button class="dv-btn-small" data-dv-action="export-image" id="export-png-btn-container">Export PNG</button>
                     </div>
                 </div>
                 <div id="cy" class="dv-canvas"></div>
@@ -189,7 +189,7 @@ body_class: dv-visualizer-page
                     <div><span style="display: block; font-size: 0.7rem; color: #888; text-transform: uppercase;">Chain Depth</span><strong id="insp-depth" style="color: #fff;">L1</strong></div>
                 </div>
 
-                <button class="dv-btn dv-btn-secondary" id="insp-btn-explore" onclick="exploreNode()">Explore Dependents in Graph</button>
+                <button class="dv-btn dv-btn-secondary" id="insp-btn-explore" data-dv-action="explore-node">Explore Dependents in Graph</button>
 
                 <div id="insp-paper" style="display: none; background: rgba(0, 123, 255, 0.1); border: 1px solid #007bff; padding: 10px; border-radius: 4px;">
                     </div>
@@ -197,11 +197,11 @@ body_class: dv-visualizer-page
                 <div style="display: flex; flex-direction: column; gap: 5px; flex-grow: 1;">
                     <label style="font-size: 0.85rem; color: #ccc; display: flex; justify-content: space-between;">
                         SPDX Manifest
-                        <a href="#" onclick="copySPDX()" style="color: #007bff; text-decoration: none;">Copy</a>
+                        <a href="#" data-dv-action="copy-spdx" style="color: #007bff; text-decoration: none;">Copy</a>
                     </label>
                     <pre style="margin: 0; background: #111; padding: 10px; border: 1px solid #333; border-radius: 4px; overflow-x: auto; color: #aaa; font-size: 0.75rem; max-height: 250px;"><code id="insp-spdx">Loading...</code></pre>
-                    <button class="dv-btn dv-btn-primary" onclick="downloadSingleSPDX()" style="margin-top: 5px;">Download Snippet</button>
-                    <button class="dv-btn dv-btn-secondary" onclick="downloadAllSPDX()" style="margin-top: 5px;">Download ALL Manifests (.zip)</button>
+                    <button class="dv-btn dv-btn-primary" data-dv-action="download-snippet" style="margin-top: 5px;">Download Snippet</button>
+                    <button class="dv-btn dv-btn-secondary" data-dv-action="download-all" style="margin-top: 5px;">Download ALL Manifests (.zip)</button>
                 </div>
             </div>
         </div>
@@ -239,78 +239,10 @@ body_class: dv-visualizer-page
     </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js" integrity="sha384-+4PsOx8pfCvP2QccNj+4PHhCkQFmbi69UlEi43BHbHopL1unxFMpqiPXNscfoiM5" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js" integrity="sha384-2IH3T69EIKYC4c+RXZifZRvaH5SRUdacJW7j6HtE5rQbvLhKKdawxq6vpIzJ7j9M" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js" integrity="sha384-EHCdyFVbhtbpgI+4x7ETlZUvJwOkxJublmhTpH114NSk3fqfiUgcLl6pQm8JQwg9" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ 'js/utils.js' | relative_url }}"></script>
 <script src="{{ 'js/explore/dependent-view/dependent-viz.js' | relative_url }}?v=dashboard-tooltip-citation-final"></script>
-<script>
-    (() => {
-        const modal = document.querySelector("[data-upload-modal]");
-        const openButton = document.querySelector("[data-upload-open]");
-        const closeButtons = document.querySelectorAll("[data-upload-close], [data-upload-cancel]");
-        const input = document.getElementById("dv-file-upload");
-        const dropzone = document.querySelector("[data-upload-dropzone]");
-        const fileRow = document.querySelector("[data-upload-file-row]");
-        const fileName = document.querySelector("[data-upload-file-name]");
-        const removeButton = document.querySelector("[data-upload-remove]");
-        if (!modal || !openButton || !input || !dropzone) return;
-
-        const openModal = () => {
-            modal.classList.add("open");
-            modal.setAttribute("aria-hidden", "false");
-        };
-
-        const closeModal = () => {
-            modal.classList.remove("open");
-            modal.setAttribute("aria-hidden", "true");
-            openButton.focus();
-        };
-
-        const showFileName = () => {
-            const file = input.files && input.files[0];
-            if (!file || !fileRow || !fileName) return;
-            fileName.textContent = file.name;
-            fileRow.hidden = false;
-            closeModal();
-        };
-
-        openButton.addEventListener("click", openModal);
-        closeButtons.forEach(button => button.addEventListener("click", closeModal));
-        modal.addEventListener("click", event => {
-            if (event.target === modal) closeModal();
-        });
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
-        });
-
-        input.addEventListener("change", showFileName);
-        removeButton?.addEventListener("click", () => {
-            input.value = "";
-            if (fileRow) fileRow.hidden = true;
-        });
-
-        ["dragenter", "dragover"].forEach(type => {
-            dropzone.addEventListener(type, event => {
-                event.preventDefault();
-                dropzone.classList.add("is-dragging");
-            });
-        });
-
-        ["dragleave", "drop"].forEach(type => {
-            dropzone.addEventListener(type, event => {
-                event.preventDefault();
-                dropzone.classList.remove("is-dragging");
-            });
-        });
-
-        dropzone.addEventListener("drop", event => {
-            const file = event.dataTransfer?.files?.[0];
-            if (!file) return;
-            const transfer = new DataTransfer();
-            transfer.items.add(file);
-            input.files = transfer.files;
-            input.dispatchEvent(new Event("change", { bubbles: true }));
-        });
-    })();
-</script>
+<script src="{{ 'js/explore/dependent-view/upload-modal.js' | relative_url }}"></script>

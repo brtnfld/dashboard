@@ -148,18 +148,25 @@ function _mvGetProjectNodeId(data) {
   return edges[0].node.id;
 }
 
+/** A CDash build id, checked to be a number before it goes into a query. */
+function _mvBuildId(bid) {
+  const id = String(bid);
+  if (!/^\d+$/.test(id)) throw new Error(`Not a CDash build id: ${id}`);
+  return id;
+}
+
 async function _mvGetFileId(url, bid) {
-  return _mvCDashPost(url, `query { build(id:${bid}) { files { edges { node { id } } } } }`);
+  return _mvCDashPost(url, `query { build(id:${_mvBuildId(bid)}) { files { edges { node { id } } } } }`);
 }
 
 async function _mvGetBuildDate(url, bid) {
-  return _mvCDashPost(url, `query { build(id:${bid}) { submissionTime } }`);
+  return _mvCDashPost(url, `query { build(id:${_mvBuildId(bid)}) { submissionTime } }`);
 }
 
 async function _mvGetProjectId(url, projectName) {
   const query = `
 query {
-  projects(filters: { all: [{ eq: { name: "${projectName}" } }] }) {
+  projects(filters: { all: [{ eq: { name: ${JSON.stringify(String(projectName))} } }] }) {
     edges { node { id } }
   }
 }`;
@@ -169,7 +176,7 @@ query {
 
 async function _mvFetchMetricsData(rsp, cdash, bid) {
   const fileId   = _mvGetBuildNodeId(rsp);
-  const response = await fetch(`${cdash.protocol}//${cdash.hostname}/build/${bid}/file/${fileId}`);
+  const response = await fetch(`${cdash.protocol}//${cdash.hostname}/build/${_mvBuildId(bid)}/file/${encodeURIComponent(fileId)}`);
   if (!response.ok) throw new Error(`HTTP Error! status ${response.status}`);
   return response.text();
 }
@@ -475,7 +482,7 @@ class MetricsVisualizer {
       h3.textContent = name;
       const val = document.createElement('p');
       val.classList.add('overall-metrics-value');
-      val.innerHTML = data;
+      val.textContent = data;
       card.appendChild(h3);
       card.appendChild(val);
       if (dataFile) {
@@ -602,7 +609,7 @@ class MetricsVisualizer {
 
       let ref;
       if (typeof s.functionMetrics[item] === 'object') {
-        val.innerHTML = s.functionMetrics[item].value;
+        val.textContent = s.functionMetrics[item].value;
         const funcName = document.createElement('div');
         funcName.classList.add('overall-metrics-function-name');
         funcName.textContent = s.functionMetrics[item].function;
@@ -611,7 +618,7 @@ class MetricsVisualizer {
         ref.href = '#' + s.functionMetrics[item].function + '-metrics';
         ref.appendChild(funcName);
       } else {
-        val.innerHTML = s.functionMetrics[item];
+        val.textContent = s.functionMetrics[item];
       }
 
       card.appendChild(h3);
@@ -770,14 +777,22 @@ class MetricsVisualizer {
   // PRIVATE: DETAIL PANEL
   // ---------------------------------------------------------------------------
 
-  _makeSection(heading, htmlContent) {
+  /** A titled detail-panel section; content, if given, is a DOM node. */
+  _makeSection(heading, content) {
     const sec = document.createElement('div');
     sec.className = 'detail-panel-section';
     const h = document.createElement('h3');
     h.textContent = heading;
     sec.appendChild(h);
-    if (htmlContent) sec.innerHTML += htmlContent;
+    if (content) sec.appendChild(content);
     return sec;
+  }
+
+  /** An element of the given tag holding text: source text is never markup. */
+  _textElement(tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text ?? '';
+    return el;
   }
 
   _makeInfoBox(label, value) {
@@ -839,10 +854,10 @@ class MetricsVisualizer {
       ? 'Over recommended threshold' : 'Under recommended threshold';
 
     this._detailBody.innerHTML = '';
-    this._detailBody.appendChild(this._makeSection('Location',  `<code>${item.location}</code>`));
-    this._detailBody.appendChild(this._makeSection('Signature', `<pre>${item.signature}</pre>`));
+    this._detailBody.appendChild(this._makeSection('Location',  this._textElement('code', item.location)));
+    this._detailBody.appendChild(this._makeSection('Signature', this._textElement('pre', item.signature)));
 
-    const metricsSection = this._makeSection('Metrics', '');
+    const metricsSection = this._makeSection('Metrics');
     const stats          = document.createElement('div');
     stats.className      = 'code-stats';
     [
@@ -860,7 +875,7 @@ class MetricsVisualizer {
     metricsSection.appendChild(stats);
     this._detailBody.appendChild(metricsSection);
 
-    const statusSection = this._makeSection('Status', '');
+    const statusSection = this._makeSection('Status');
     const badge         = document.createElement('span');
     badge.className     = `severity-badge severity-${severity.toLowerCase()}`;
     badge.textContent   = severity;
@@ -894,7 +909,7 @@ class MetricsVisualizer {
 
     this._detailBody.innerHTML = '';
 
-    const metricsSection = this._makeSection('Metrics', '');
+    const metricsSection = this._makeSection('Metrics');
     const stats          = document.createElement('div');
     stats.className      = 'code-stats';
     [
@@ -911,7 +926,7 @@ class MetricsVisualizer {
     metricsSection.appendChild(stats);
     this._detailBody.appendChild(metricsSection);
 
-    const statusSection = this._makeSection('Status', '');
+    const statusSection = this._makeSection('Status');
     const badge         = document.createElement('span');
     badge.className     = `severity-badge severity-${severity.toLowerCase()}`;
     badge.textContent   = severity;

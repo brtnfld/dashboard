@@ -1,11 +1,12 @@
 <!-- jQuery first, then Bootstrap JS. -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.js" integrity="sha384-FcQlsUOd0TJjROrBxhJdUhXTUgNJQxTMcxZe6nHbaEfFL1zjQ+bq/uRoBQxb0KMo" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+{% comment %}ext-js: a page's other third-party scripts, each {src, integrity}.{% endcomment %}
 {% if page.ext-js %}
   {% for js in page.ext-js %}
-    <script src="{{js}}"></script>
+    <script src="{{ js.src }}" integrity="{{ js.integrity }}" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   {% endfor %}
 {% endif %}
 
@@ -16,6 +17,4 @@
 {% endif %}
 
 <script src="{{ 'assets/js/anchor.min.js' | relative_url }}"></script>
-<script>
-  anchors.add();
-</script>
+<script src="{{ 'js/anchors-init.js' | relative_url }}"></script>

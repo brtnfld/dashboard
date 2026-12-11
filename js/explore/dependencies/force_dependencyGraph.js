@@ -104,7 +104,7 @@ function draw_force_graph(areaID, adjacentAreaID) {
       .attr('class', 'd3-tip')
       .offset([-10, 0])
       .html(function (d) {
-        return `${d.id}`;
+        return escapeHTML(d.id);
       });
 
     const linkTip = d3
@@ -112,7 +112,7 @@ function draw_force_graph(areaID, adjacentAreaID) {
       .attr('class', 'd3-tip')
       .offset([-10, 0])
       .html(function (d) {
-        return `${d.source.id} is linked to ${d.target.id}`;
+        return `${escapeHTML(d.source.id)} is linked to ${escapeHTML(d.target.id)}`;
       });
 
     chart.call(nodeTip);
@@ -1451,3 +1451,5 @@ function searchForm(event) {
     );
   });
 }
+
+document.getElementById('keyword-search')?.addEventListener('submit', searchForm);
