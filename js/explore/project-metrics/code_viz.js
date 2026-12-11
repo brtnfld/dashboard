@@ -1700,10 +1700,8 @@ query {
     // URL the same way catalog.js does, then show the build-picker
     // calendar for it — no build id needed upfront.
     const repoKey = params.get('repo');
-    fetch(`${window.config.baseUrl}/explore/github-data/intReposInfo.json`)
-      .then((res) => res.json())
-      .then((infoJson) => {
-        const repo = infoJson.data[repoKey];
+    fetchRepoInfo(repoKey)
+      .then((repo) => {
         if (!repo || !repo.cdash) {
           console.error(`No CDash dashboard known for repo "${repoKey}"`);
           return;
