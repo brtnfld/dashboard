@@ -1,0 +1,29 @@
+index.html
+  s_5c90d94fb2d578::t_9a896adcfb44ae 4,7,10,16,22
+about/faq.md
+  s_5c90d94fb2d578::t_b2875a8f0042dc 75,77
+js/catalog.js
+  s_5c90d94fb2d578::t_caa2ea163231fc 51,68,70,1305-1306
+  s_5c90d94fb2d578::t_793e6fba5d8ecb 1393-1395
+  s_5c90d94fb2d578::t_8516b2543a6066 36,40,116,1203,1295,1318,1325,1327,1391,1450
+.github/workflows/pages.yml
+  s_5c90d94fb2d578::t_9a896adcfb44ae 69
+_layouts/catalog.html
+  s_5c90d94fb2d578::t_9a896adcfb44ae 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1b38b57b71d566ffa6192f632bdf0a9bf5230bd",
+  "prompts": {},
+  "sessions": {
+    "s_5c90d94fb2d578": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e5ec4cf-3949-4d0e-9cf1-c33b5b4b9749",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
