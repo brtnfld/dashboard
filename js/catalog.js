@@ -19,10 +19,7 @@ const HIDDEN_CLASS = 'hidden';
 const REPO_SECTION_ELEMENT = document.getElementById('repositories');
 const ELEMENT_LETTER_JUMP = document.getElementById('letter-jump');
 const ELEMENT_PAGINATION = document.getElementById('catalog-pagination');
-const REPO_HEADER_ELEMENT = document.getElementById('category-header');
 const ELEMENT_WELCOME_TEXT = document.getElementById('welcome-text');
-
-const ELEMENT_SEARCH = document.getElementById('searchText');
 
 const ELEMENT_SINGLE_REPO_TARGET = document.getElementById('catalog-repo-single');
 
@@ -273,7 +270,7 @@ function renderSingleRepo(queryParam) {
         fetchMetrics(queryParam).then((metricsData) => {
           const showRepo = () => {
             renderSingleRepoHTML(repo);
-            renderEcosystemMetrics(metricsData, queryParam, hasClangTidyMetrics);
+            renderMetrics(metricsData, queryParam, hasClangTidyMetrics);
           };
           // metrics.json carries the package's metrics_data catalog entry as
           // `metadata`. Only an explicit `published: false` asks for a
@@ -314,7 +311,7 @@ function fetchRepoInfo(repoName) {
  * Fetch a repository's metrics.json (metrics plus its catalog metadata).
  * @param {string} repoName repository name (owner/repo format)
  * @returns {Promise<Object|null>} parsed metrics.json, or null if unavailable
- *   (renderEcosystemMetrics then shows the structure with all placeholders)
+ *   (renderMetrics then shows the structure with all placeholders)
  */
 function fetchMetrics(repoName) {
   // Extract repository name from owner/repo format (e.g., HDFGroup/hdf5 -> hdf5)
@@ -342,7 +339,7 @@ function fetchMetrics(repoName) {
  * @param {string} repoName repository name (owner/repo format)
  * @param {boolean} hasClangTidyMetrics whether this repo publishes clang-tidy data via CDash
  */
-function renderEcosystemMetrics(metrics, repoName, hasClangTidyMetrics) {
+function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   const metricsSection = document.getElementById('metrics-section');
   // The impact/ecosystem/quality sections, under `formatted` in files
   // written since corsa-center/metrics#110 and at the top level before.
@@ -1004,25 +1001,6 @@ function attachTooltipHandlers(container) {
 //////////// REPO LIST RENDER FUNCTIONS /////////////
 /////////////////////////////////////////////////////////
 
-function renderRepoListHeaderHtml() {
-  // selectedCategoryIndex will be set to a valid number on initialization
-  const category = catData[selectedCategoryIndex];
-  REPO_HEADER_ELEMENT.innerHTML = `
-    <img
-      src="${window.config.baseUrl}${category.icon.path}"
-      width="125"
-      height="125"
-      alt="${category.icon.alt}"
-      title="${category.icon.alt}"
-      loading="lazy"
-    />
-    <div class="title-description">
-      <h2>${category.title}</h2>
-      <p>${category.description.short}${category.description.long}</p>
-    </div>
-  `;
-}
-
 /**
  * The letter a repository is filed under in the A-Z jump bar.
  * @param {Object} repo item from allRepos
@@ -1281,7 +1259,6 @@ function onCategoryUpdate(categoryIdx) {
       ELEMENT_WELCOME_TEXT.classList.add(HIDDEN_CLASS);
     }
   }
-  renderRepoListHeaderHtml();
   renderRepoListHtml();
 }
 
@@ -1393,7 +1370,6 @@ function setVisibleRepo(newValue, shouldPushState) {
   if (!visibleRepo) {
     if (!hasUserVisitedCategoryListPageYet) {
       hasUserVisitedCategoryListPageYet = true;
-      renderRepoListHeaderHtml();
       REPO_SECTION_ELEMENT.innerHTML = '<p>Loading packages…</p>';
       loadRepoIndex()
         .then((repos) => {
