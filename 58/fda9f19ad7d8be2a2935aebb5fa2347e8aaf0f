@@ -1,0 +1,21 @@
+_layouts/catalog.html
+  s_0bed9899e84a58::t_d9013e7d3d6dfc 36
+js/catalog.js
+  s_0bed9899e84a58::t_3b63e2932143d5 314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "58fda9f19ad7d8be2a2935aebb5fa2347e8aaf0f",
+  "prompts": {},
+  "sessions": {
+    "s_0bed9899e84a58": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0e19343-ef3d-4220-92ad-601fdadcc82a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
