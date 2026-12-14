@@ -1,0 +1,61 @@
+explore/dependencies/index.html
+  s_a76c809a720c14::t_29e2a221ef961a 5-8,10,23
+js/explore/dependencies/force_dependencyGraph.js
+  s_a76c809a720c14::t_e07cbe4462ba61 107,115,1454-1455
+js/explore/project-metrics/getting-started.js
+  s_a76c809a720c14::t_e39b817c7be34b 1-18
+_includes/head.html
+  s_a76c809a720c14::t_29e2a221ef961a 2,5-6,14-15,28-29
+  s_a76c809a720c14::t_4e86337f5430c4 3-4
+explore/dependents/visualizer/index.html
+  s_a76c809a720c14::t_e39b817c7be34b 246,248
+  s_a76c809a720c14::t_f384531fbb0c2d 56-58,63,66,75,84,87,111,121,130,136,139-140,144-145,152-153,156,192,200,203-204
+  s_a76c809a720c14::t_29e2a221ef961a 242-245
+js/explore/dependent-view/upload-modal.js
+  s_a76c809a720c14::t_e39b817c7be34b 1-69
+js/explore/dependencies/force_spackGraph.js
+  s_a76c809a720c14::t_e07cbe4462ba61 121,130,133,1254-1255
+js/catalog.js
+  s_a76c809a720c14::t_9252d0e873d9b2 142-148,151,153-154,161,167,171-172,175,183,186,188,199,201,209
+  s_a76c809a720c14::t_e6aa4e1938ba29 259,292-301,490,531,603
+  s_a76c809a720c14::t_45a5e4749daf06 1107-1109,1115-1117,1119-1121,1125,1127,1134,1136
+  s_a76c809a720c14::t_ca328460edb532 114-116
+  s_a76c809a720c14::t_c0f9d8bfc14d4a 1320-1326
+js/anchors-init.js
+  s_a76c809a720c14::t_29e2a221ef961a 1-2
+_includes/scripts.html
+  s_a76c809a720c14::t_29e2a221ef961a 2-4,6,9,20
+explore/dependents/index.html
+  s_a76c809a720c14::t_e39b817c7be34b 111
+js/site-config.js
+  s_a76c809a720c14::t_29e2a221ef961a 1-7
+js/explore/dependent-view/dependent-viz.js
+  s_a76c809a720c14::t_4ec89535a3c5b8 67,69,103-115,195-203,392,419-423,640,643-644,734,746,748,752,755-756,758-759,782-823
+explore/project-metrics/getting-started/index.html
+  s_a76c809a720c14::t_e39b817c7be34b 241
+js/utils.js
+  s_a76c809a720c14::t_4e86337f5430c4 23-25,32
+  s_a76c809a720c14::t_47b3a4569bc63a 11-22,26-31,33-87
+js/explore/dependent-view/guide-modal.js
+  s_a76c809a720c14::t_e39b817c7be34b 1-27
+explore/spack-dependencies/index.html
+  s_a76c809a720c14::t_29e2a221ef961a 5-8,10,23
+js/explore/project-metrics/code_viz.js
+  s_a76c809a720c14::t_827b49afee11e3 151-157,159,163,169,179,485,612,621,780-781,787,791-797,857-858,860,878,912,929
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e0fa335f0857cb0db830755a059dce07c6842b25",
+  "prompts": {},
+  "sessions": {
+    "s_a76c809a720c14": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3275d546-931b-4fb7-aa35-0a4035bfd6cf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}

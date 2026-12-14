@@ -1,0 +1,23 @@
+.github/workflows/pages.yml
+  s_a76c809a720c14::t_ad2f064c927425 43,55-57
+.github/workflows/build.yml
+  s_a76c809a720c14::t_ad2f064c927425 28
+_config.yml
+  s_a76c809a720c14::t_ad2f064c927425 68-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0a7fb06ef63760e0257bf61376991a1e1490c959",
+  "prompts": {},
+  "sessions": {
+    "s_a76c809a720c14": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3275d546-931b-4fb7-aa35-0a4035bfd6cf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
