@@ -56,6 +56,14 @@ layout: compress
               <option value="owner">Org</option>
             </select>
           </p>
+          <p style="padding-left: 1em;">
+            <label for="pageSize" style="font-weight: normal;">Per page:</label>
+            <select id="pageSize">
+              <option value="20">20</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </p>
         </div>
         <nav id="letter-jump" class="letter-jump hidden" aria-label="Jump to letter">
           <noscript>&nbsp;</noscript>
@@ -63,6 +71,7 @@ layout: compress
         <section id="repositories" class="catalog-grid">
           <noscript>&nbsp;</noscript>
         </section>
+        <nav id="catalog-pagination" class="catalog-pagination" aria-label="Catalog pages"></nav>
       </div>
 
       <div class="wrapper catalog-single-only hidden">

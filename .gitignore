@@ -243,4 +243,6 @@ $RECYCLE.BIN/
 /explore/github-data/dependencyInfo.json
 /explore/github-data/spackPackageDependencies.json
 /explore/github-data/spackPackageDependents.json
+/explore/github-data/catalogIndex.json
+/explore/github-data/repos/
 .metrics_data/

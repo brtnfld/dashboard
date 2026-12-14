@@ -117,6 +117,56 @@ a:visited {
   }
 }
 
+.catalog-pagination {
+  margin: 1.5rem 1rem 2rem;
+  text-align: center;
+
+  .catalog-pagination-summary {
+    color: #6a737d;
+    margin-bottom: 0.5rem;
+  }
+
+  .catalog-pagination-pages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+  }
+
+  button {
+    min-width: 32px;
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background: #f8f8f8;
+    color: $primary-color;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: $primary-color;
+      color: white;
+      border-color: $primary-color;
+    }
+
+    &:disabled {
+      color: #ccc;
+      cursor: default;
+    }
+
+    &[aria-current='page'] {
+      background: $primary-color;
+      border-color: $primary-color;
+      color: white;
+    }
+  }
+
+  .catalog-pagination-gap {
+    padding: 0 4px;
+    color: #6a737d;
+  }
+}
+
 .catalog-grid {
   margin: 0 1rem;
   display: grid;
