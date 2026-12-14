@@ -36,53 +36,51 @@ function safeUrl(value) {
   }
 }
 
-const METRICS_HTML_TAGS = new Set(['P', 'STRONG', 'EM', 'B', 'I', 'CODE', 'BR', 'UL', 'OL', 'LI', 'SPAN', 'A']);
-// Elements whose content is not text to show.
-const METRICS_HTML_DROP = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'EMBED', 'NOSCRIPT', 'SVG', 'MATH', 'TITLE', 'TEXTAREA', 'SELECT']);
+const METRICS_HTML_CONFIG = {
+  ALLOWED_TAGS: ['p', 'strong', 'em', 'b', 'i', 'code', 'br', 'ul', 'ol', 'li', 'span', 'a'],
+  ALLOWED_ATTR: ['class', 'href'],
+  ALLOW_DATA_ATTR: false,
+  ALLOW_ARIA_ATTR: false,
+};
+
+// DOMPurify hook: a class only on p/span and only of plain words; an href
+// only as an absolute http(s) URL.
+function restrictMetricsAttributes(node) {
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  const cls = node.getAttribute('class');
+  if (cls !== null && !((node.tagName === 'P' || node.tagName === 'SPAN') && /^[\w -]+$/.test(cls))) {
+    node.removeAttribute('class');
+  }
+  const href = node.getAttribute('href');
+  if (href === null) return;
+  node.removeAttribute('href');
+  try {
+    const url = new URL(href, window.location.href);
+    if (url.protocol === 'https:' || url.protocol === 'http:') node.setAttribute('href', url.href);
+  } catch (e) {
+    // No href: the link text stays, as plain text.
+  }
+}
 
 /**
- * Reduce a metrics section's HTML (metrics.json `data`) to plain formatting:
- * the tags in METRICS_HTML_TAGS, a class on p/span, and http(s) links. Other
- * elements are unwrapped, and their text kept. The data repeats text from
- * outside the project (contributors' profiles, repository file names), so it
- * is parsed into an inert document, where nothing in it loads or runs.
+ * Reduce a metrics section's HTML (metrics.json `data`) to plain formatting
+ * with DOMPurify: the tags in METRICS_HTML_CONFIG, a class on p/span, and
+ * http(s) links. The data repeats text from outside the project
+ * (contributors' profiles, repository file names). If DOMPurify did not load,
+ * only the text is kept.
  * @param {string} html
  * @returns {string} the sanitized HTML
  */
 function sanitizeMetricsHTML(html) {
-  const source = new DOMParser().parseFromString(String(html), 'text/html').body;
-  const out = document.implementation.createHTMLDocument('');
-  const copyChildren = (from, to) => {
-    from.childNodes.forEach((node) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        to.appendChild(out.createTextNode(node.textContent));
-        return;
-      }
-      if (node.nodeType !== Node.ELEMENT_NODE || METRICS_HTML_DROP.has(node.tagName)) return;
-      if (!METRICS_HTML_TAGS.has(node.tagName)) {
-        copyChildren(node, to);
-        return;
-      }
-      const el = out.createElement(node.tagName.toLowerCase());
-      const cls = node.getAttribute('class');
-      if (cls && (node.tagName === 'P' || node.tagName === 'SPAN') && /^[\w -]+$/.test(cls)) {
-        el.setAttribute('class', cls);
-      }
-      if (node.tagName === 'A') {
-        const href = node.getAttribute('href');
-        try {
-          const url = href ? new URL(href, window.location.href) : null;
-          if (url && (url.protocol === 'https:' || url.protocol === 'http:')) el.setAttribute('href', url.href);
-        } catch (e) {
-          // No href: the link text stays, as plain text.
-        }
-      }
-      copyChildren(node, el);
-      to.appendChild(el);
-    });
-  };
-  copyChildren(source, out.body);
-  return out.body.innerHTML;
+  if (typeof DOMPurify === 'undefined' || !DOMPurify.isSupported) {
+    return escapeHTML(new DOMParser().parseFromString(String(html), 'text/html').body.textContent);
+  }
+  DOMPurify.addHook('afterSanitizeAttributes', restrictMetricsAttributes);
+  try {
+    return DOMPurify.sanitize(String(html), METRICS_HTML_CONFIG);
+  } finally {
+    DOMPurify.removeHook('afterSanitizeAttributes', restrictMetricsAttributes);
+  }
 }
 
 /**
