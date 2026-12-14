@@ -39,8 +39,8 @@ layout: compress
       </div>
 
       <div class="wrapper catalog-list-only hidden">
-        <div class="flex-container" style="align-items: center">
-          <label for="publishedOnly" style="padding-right: 1em;"><input id="publishedOnly" type="checkbox" checked> Published</label>
+        <div class="flex-container catalog-controls">
+          <label for="publishedOnly" class="catalog-published"><input id="publishedOnly" type="checkbox" checked> Published</label>
           <input
             id="searchText"
             type="text"
@@ -54,8 +54,8 @@ layout: compress
               <option value="owner">Org</option>
             </select>
           </p>
-          <p style="padding-left: 1em;">
-            <label for="pageSize" style="font-weight: normal;">Per page:</label>
+          <p>
+            <label for="pageSize">Per page:</label>
             <select id="pageSize">
               <option value="20">20</option>
               <option value="50" selected>50</option>
