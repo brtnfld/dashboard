@@ -572,10 +572,33 @@ a:visited {
   }
 }
 
+/* Catalog toolbar: the Published checkbox, filter box, sort and page size.
+   Bootstrap gives labels, paragraphs and checkboxes different margins, which
+   throws them off the row's centre line, so zero them and space with gap. */
+.catalog-controls {
+  align-items: center;
+  gap: 10px 1.5em;
+  margin-bottom: 10px;
+}
+
+.catalog-controls > *,
+.catalog-controls label,
+.catalog-controls input[type="checkbox"] {
+  margin: 0;
+}
+
+.catalog-controls label[for="pageSize"] {
+  font-weight: normal;
+}
+
+.catalog-published {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
 #searchText {
   width: 25%;
-  margin-bottom: 10px;
-  margin-right: 10px;
 }
 
 #catalog-repo-single {
