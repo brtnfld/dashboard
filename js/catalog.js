@@ -119,6 +119,18 @@ function renderSingleRepoError(queryParam) {
 }
 
 /**
+ * In place of the metrics of a package whose owners haven't published them.
+ */
+function renderUnpublishedNotice() {
+  document.getElementById('metrics-section').innerHTML = `
+    <p class="catalog-unpublished-notice">
+      <span class="fa fa-lock" aria-hidden="true"></span>
+      This package's metrics are collected but not yet published.
+    </p>
+  `;
+}
+
+/**
  * Link to the Spack page for the package built from this repository, which
  * is often not named after it (SCOREC/core is Spack's pumi). spackPackage
  * is null when Spack has no package for the repository, so there is no
@@ -224,22 +236,15 @@ function renderSingleRepoHTML(repo) {
 function renderSingleRepo(queryParam) {
   fetchRepoInfo(queryParam)
     .then((repo) => {
-      if (repo) {
+      if (repo && repo.published === false) {
+        // The site build leaves out an unpublished package's metrics.
+        renderSingleRepoHTML(repo);
+        renderUnpublishedNotice();
+      } else if (repo) {
         const hasClangTidyMetrics = !!repo.clangTidyMetrics;
         fetchMetrics(queryParam).then((metricsData) => {
-          const showRepo = () => {
-            renderSingleRepoHTML(repo);
-            renderMetrics(metricsData, queryParam, hasClangTidyMetrics);
-          };
-          // metrics.json carries the package's metrics_data catalog entry as
-          // `metadata`. Only an explicit `published: false` asks for a
-          // password, so packages without that entry stay visible.
-          const metadata = (metricsData && metricsData.metadata) || {};
-          if (metadata.published === false && !isUnlocked(queryParam, metadata.password_sha256)) {
-            renderWithPassword(queryParam, metadata.password_sha256, showRepo);
-          } else {
-            showRepo();
-          }
+          renderSingleRepoHTML(repo);
+          renderMetrics(metricsData, queryParam, hasClangTidyMetrics);
         });
       } else {
         renderSingleRepoError(queryParam);
@@ -1101,7 +1106,7 @@ function renderRepoListHtml() {
       }
       return `
   <div class="catalog-grid-item" ${anchorId ? `id="${anchorId}"` : ''}>
-    ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Not published" aria-label="Not published"></span>'}
+    ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Metrics not yet published" aria-label="Metrics not yet published"></span>'}
     <a class="repoLink" data-repo="${encodeURIComponent(repo.nameWithOwner)}">
       <h3 class="text-center">
         <span title="Name">${escapeHTML(repo.name)}</span>
@@ -1213,84 +1218,6 @@ function showSingleRepo() {
 }
 
 /**
- * Show a login form for an unpublished package; call onUnlock once the
- * entered password matches.
- *
- * This is a courtesy gate, not access control: the site is static, so the
- * metrics.json behind it (and the hash checked here) can be fetched directly.
- *
- * @param {string} repoName repository name (owner/repo format)
- * @param {string|undefined} passwordHash hex SHA-256 of the package's password
- * @param {Function} onUnlock renders the package page
- */
-function renderWithPassword(repoName, passwordHash, onUnlock) {
-  ELEMENT_SINGLE_REPO_TARGET.innerHTML = `
-      <div id="authn_content" class="authn-content">
-      <div class="authn-page">
-        <div class="authn-form">
-          <div class="authn-instructions">
-            <p class="authn-title">Login Required</p>
-            <p>This page has not yet been made public. Please login to continue.</p>
-          </div>
-          <hr class="authn-hr" />
-
-          <p id="authn-error" class="authn-error" hidden></p>
-          <form id="authn-form" action="#" method="post">
-            <input
-              id="authn-password"
-              type="password"
-              name="password"
-              placeholder="Password"
-              autofocus
-            />
-
-            <label
-              id="authn-remember-label"
-              class="authn-remember"
-            >
-              <input id="authn-remember" type="checkbox" name="remember" />
-              Remember me
-            </label>
-
-            <input
-              type="submit"
-              class="authn-login-button"
-              value="Login"
-            />
-          </form>
-        </div>
-      </div>
-    </div>
-      `;
-    document
-        .getElementById("authn-form")
-        .addEventListener("submit", async function (e) {
-          e.preventDefault();
-
-          const password = document.getElementById(
-              "authn-password"
-            ).value,
-            isRememberChecked = document.getElementById(
-              "authn-remember"
-            ).checked;
-
-          const error = document.getElementById("authn-error");
-          if (!passwordHash) {
-            error.textContent = "No password has been set for this package yet.";
-            error.hidden = false;
-            return;
-          }
-          if (await checkPassword(password, passwordHash)) {
-            rememberUnlock(repoName, passwordHash, isRememberChecked);
-            onUnlock();
-          } else {
-            error.textContent = "Incorrect password.";
-            error.hidden = false;
-          }
-        });
-}
-
-/**
  *
  * User has selected a visible repository. If user selects empty repository, render the list instead.
  *
@@ -1332,61 +1259,6 @@ function setVisibleRepo(newValue, shouldPushState) {
       '',
       visibleRepo ? `?repo=${visibleRepo}` : window.location.pathname,
     );
-  }
-}
-
-/**
- *
- * Check if password matches a package's password hash
- *
- * @param {string} password the password to check
- * @param {string} passwordHash hex SHA-256 of the expected password
- * @returns {Promise<boolean>}
- *
- */
-async function checkPassword(password, passwordHash) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-  return hex === String(passwordHash).toLowerCase();
-}
-
-const UNLOCK_KEY_PREFIX = 'authn-unlocked:';
-
-/**
- * Whether this package was already unlocked in this browser. The stored value
- * is the hash that was matched, so changing a package's password locks it again.
- *
- * @param {string} repoName repository name (owner/repo format)
- * @param {string|undefined} passwordHash the package's current password hash
- */
-function isUnlocked(repoName, passwordHash) {
-  if (!passwordHash) {
-    return false;
-  }
-  for (const storage of ['sessionStorage', 'localStorage']) {
-    try {
-      if (window[storage].getItem(UNLOCK_KEY_PREFIX + repoName) === passwordHash) {
-        return true;
-      }
-    } catch (e) {
-      // Storage unavailable (private browsing, blocked site data): ask again.
-    }
-  }
-  return false;
-}
-
-/**
- * Remember an unlock for this tab, or across visits when "Remember me" is checked.
- *
- * @param {string} repoName repository name (owner/repo format)
- * @param {string} passwordHash the hash that was matched
- * @param {boolean} remember keep the unlock after the browser is closed
- */
-function rememberUnlock(repoName, passwordHash, remember) {
-  try {
-    window[remember ? 'localStorage' : 'sessionStorage'].setItem(UNLOCK_KEY_PREFIX + repoName, passwordHash);
-  } catch (e) {
-    // Storage unavailable: the page still unlocks, just not on the next visit.
   }
 }
 

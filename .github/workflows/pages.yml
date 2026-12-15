@@ -86,14 +86,41 @@ jobs:
             [[ "$day" < "$CUTOFF" ]] && continue
             for pkg_dir in "$day_dir"*-metrics/; do
               pkg_name=$(basename "$pkg_dir")
-              rm -rf "explore/github-data/$pkg_name"
-              cp -r "$pkg_dir" "explore/github-data/$pkg_name"
+              dest="explore/github-data/$pkg_name"
+              rm -rf "$dest"
+              cp -r "$pkg_dir" "$dest"
               # Collected before the collector wrote generated_at itself.
-              jq -a --arg t "${day:0:4}-${day:4:2}-${day:6:2}T00:00:00Z" '.generated_at //= $t' \
-                "explore/github-data/$pkg_name/metrics.json" > metrics.json.tmp \
-                && mv metrics.json.tmp "explore/github-data/$pkg_name/metrics.json"
+              if jq -a --arg t "${day:0:4}-${day:4:2}-${day:6:2}T00:00:00Z" '.generated_at //= $t' \
+                   "$dest/metrics.json" > "$dest/metrics.json.tmp"; then
+                mv "$dest/metrics.json.tmp" "$dest/metrics.json"
+              else
+                rm -f "$dest/metrics.json.tmp"
+                echo "::warning::Could not read $day/$pkg_name/metrics.json"
+              fi
             done
           done
+
+          # Unpublished packages' metrics stay out of the public site. A
+          # folder is dropped if intReposInfo.json marks its package
+          # unpublished (by any part of its name after the owner), if
+          # its own metadata does, or if its metrics.json can't be read.
+          unpublished=$(jq -r '.data[] | select(.published == false)
+                               | (.nameWithOwner // "") | split("/") | .[1:][]' \
+                          explore/github-data/intReposInfo.json | sort -u)
+          dropped=0
+          for dest in explore/github-data/*-metrics/; do
+            name=$(basename "$dest" -metrics)
+            if grep -qxF -- "$name" <<<"$unpublished" \
+               || ! jq -e '.metadata.published != false' "$dest/metrics.json" >/dev/null 2>&1; then
+              rm -rf "$dest"
+              dropped=$((dropped + 1))
+            else
+              # metadata is the package's catalog entry; drop any password hash.
+              jq -a 'del(.metadata.password_sha256)' "$dest/metrics.json" > "$dest/metrics.json.tmp"
+              mv "$dest/metrics.json.tmp" "$dest/metrics.json"
+            fi
+          done
+          echo "Left out the metrics of $dropped unpublished or unreadable packages"
 
           rm -rf .metrics_data
 

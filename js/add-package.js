@@ -78,11 +78,6 @@
     }
   }
 
-  async function sha256Hex(text) {
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-  }
-
   function field(name) {
     const el = form.elements[name];
     return el ? el.value.trim() : '';
@@ -168,15 +163,11 @@
         errors.push(`${label} must be a URL starting with https://.`);
       }
     }
-    if (!isPublished() && !$('ap-password').value) {
-      errors.push('Enter a password for the unpublished package.');
-    }
     return errors;
   }
 
-  async function buildYaml(repo) {
+  function buildYaml(repo) {
     const lines = ['schema: 1', `published: ${isPublished()}`];
-    if (!isPublished()) lines.push(`password_sha256: ${await sha256Hex($('ap-password').value)}`);
     lines.push(`name: ${yamlString(field('name'))}`);
     if (field('description')) lines.push(`description: ${yamlString(field('description'))}`);
     lines.push(`repo_type: ${form.elements.repo_type.value}`);
@@ -249,7 +240,7 @@
     }
 
     const fileName = configFileName(repo);
-    const yaml = await buildYaml(repo);
+    const yaml = buildYaml(repo);
     $('ap-filename').textContent = `${CONFIG_DIR}/${fileName}`;
     $('ap-yaml').textContent = yaml;
     $('ap-open').href = issueUrl(yaml, field('name'));
@@ -267,12 +258,7 @@
 
   form.addEventListener('submit', build);
   form.addEventListener('input', invalidate);
-  form.addEventListener('change', (event) => {
-    invalidate();
-    if (event.target.name === 'published') {
-      $('ap-password-group').hidden = isPublished();
-    }
-  });
+  form.addEventListener('change', invalidate);
 
   $('ap-lookup').addEventListener('click', lookup);
 
