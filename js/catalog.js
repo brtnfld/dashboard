@@ -111,7 +111,9 @@ function renderSingleRepoError(queryParam) {
   ELEMENT_SINGLE_REPO_TARGET.innerHTML = `
     <h2><span class="fa fa-exclamation-circle"></span> Whoops...</h2>
     <p>${
-      queryParam ? `The repository ${queryParam} is not in our catalog.` : 'No repository specified in the URL (i.e. "?repo=owner/name").'
+      queryParam
+        ? `The repository ${escapeHTML(queryParam)} is not in our catalog.`
+        : 'No repository specified in the URL (i.e. "?repo=owner/name").'
     }</p>
   `;
 }
@@ -137,33 +139,40 @@ function spackDependenciesLink(repo) {
  * @param {Object} repo repo property from intReposInfo.json
  */
 function renderSingleRepoHTML(repo) {
+  // Every field comes from the repository host or the package's config:
+  // escape text, and link only to http(s) URLs.
+  const repoUrl = safeUrl(repo.url);
+  const ownerUrl = safeUrl(ownerProfileUrl(repo));
+  const cdashUrl = safeUrl(repo.cdash);
+  const homepageUrl = safeUrl(repo.homepageUrl);
+  const license = repo.licenseInfo;
   ELEMENT_SINGLE_REPO_TARGET.innerHTML = `
     <h2 class="page-header text-center">
-      <a class="title" href="${repo.url}" title="View Project on GitHub">${sanitizeHTML(repo.name)}</a>
+      <a class="title" ${repoUrl ? `href="${repoUrl}"` : ''} title="View Project on GitHub">${sanitizeHTML(repo.name)}</a>
       <br />
-      <a class="subtitle" href="${ownerProfileUrl(repo)}" title="View Owner">
-        <span class="fa fa-user-circle"></span>${ownerLogin(repo.owner)}
+      <a class="subtitle" ${ownerUrl ? `href="${ownerUrl}"` : ''} title="View Owner">
+        <span class="fa fa-user-circle"></span>${escapeHTML(ownerLogin(repo.owner))}
       </a>
       ${
         repo.primaryLanguage
           ? `
         <span class="subtitle" title="Primary Language">
           <span class="fa fa-code"></span>
-          ${repo.primaryLanguage.name}
+          ${escapeHTML(repo.primaryLanguage.name)}
         </span>
       `
           : ''
       }
       ${
-        repo.licenseInfo && repo.licenseInfo.spdxId !== 'NOASSERTION'
+        license && license.spdxId !== 'NOASSERTION'
           ? `
         <a
           class="subtitle"
-          href="${repo.licenseInfo.url}"
-          title="${repo.licenseInfo.name}"
+          ${safeUrl(license.url) ? `href="${safeUrl(license.url)}"` : ''}
+          title="${escapeHTML(license.name)}"
         >
           <span class="fa fa-balance-scale"></span>
-          ${repo.licenseInfo.spdxId}
+          ${escapeHTML(license.spdxId)}
         </a>
       `
           : ''
@@ -171,12 +180,12 @@ function renderSingleRepoHTML(repo) {
     </h2>
 
     <p class="stats text-center">
-      <a href="${repo.url}"> <span class="fa fa-github"></span>GitHub Page </a>
+      ${repoUrl ? `<a href="${repoUrl}"> <span class="fa fa-github"></span>GitHub Page </a>` : ''}
 
       ${
-        repo.cdash
+        cdashUrl
           ? `
-          <a href="${repo.cdash}"> <img src="${window.config.baseUrl}/assets/images/logos/cdash.svg" class="cdash-icon" alt="">CDash Dashboard </a>
+          <a href="${cdashUrl}"> <img src="${window.config.baseUrl}/assets/images/logos/cdash.svg" class="cdash-icon" alt="">CDash Dashboard </a>
           ${
             repo.clangTidyMetrics
               ? `<a href="${window.config.baseUrl}/explore/project-metrics/metrics/?repo=${encodeURIComponent(repo.nameWithOwner)}"> <span class="fa fa-bar-chart"></span>Code Complexity Metrics </a>`
@@ -187,9 +196,9 @@ function renderSingleRepoHTML(repo) {
       }
 
       ${
-        repo.homepageUrl
+        homepageUrl
           ? `
-        <a href="${repo.homepageUrl}"> <span class="fa fa-globe"></span>Project Website </a>
+        <a href="${homepageUrl}"> <span class="fa fa-globe"></span>Project Website </a>
       `
           : ''
       }
@@ -197,7 +206,7 @@ function renderSingleRepoHTML(repo) {
     ${
       repo.description
         ? `
-      <blockquote cite="${repo.url}"> ${sanitizeHTML(repo.description)} </blockquote>
+      <blockquote ${repoUrl ? `cite="${repoUrl}"` : ''}> ${sanitizeHTML(repo.description)} </blockquote>
     `
         : ''
     }
@@ -247,7 +256,7 @@ function renderSingleRepo(queryParam) {
 function fetchMetrics(repoName) {
   // Extract repository name from owner/repo format (e.g., HDFGroup/hdf5 -> hdf5)
   const repoNameOnly = repoName.split('/')[1];
-  const metricsPath = `${window.config.baseUrl}/explore/github-data/${repoNameOnly}-metrics/metrics.json`;
+  const metricsPath = `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoNameOnly)}-metrics/metrics.json`;
 
   return fetch(metricsPath)
     .then((res) => {
@@ -280,6 +289,16 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   // corsa-center/metrics#117; keyed by CASS section number before.
   const sectionEntry = (dimData, item) =>
     (dimData && (dimData[item.key] || dimData[item.num])) || null;
+  // A metric's HTML, sanitized: it repeats text from contributors' profiles
+  // and the repository, which must not run here. Cached, as each card click
+  // reads it again.
+  const sanitizedData = new Map();
+  const sectionData = (dimData, item) => {
+    const entry = item && sectionEntry(dimData, item);
+    if (!entry || typeof entry.data !== 'string' || !entry.data) return null;
+    if (!sanitizedData.has(entry)) sanitizedData.set(entry, sanitizeMetricsHTML(entry.data));
+    return sanitizedData.get(entry);
+  };
 
   // ── Sub-metric definitions (CASS Sustainability Metrics Report v3) ──────────
   // Dimension colors: 3 hues from the dataviz categorical palette (crimson,
@@ -468,7 +487,7 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   // (ecosystem/active_maintenance -> #ecosystem-active_maintenance). Links
   // to it stay hidden until a HEAD request confirms this package has one.
   const reportUrl = metrics
-    ? `${window.config.baseUrl}/explore/github-data/${repoName.split('/')[1]}-metrics/report.html`
+    ? `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/report.html`
     : null;
   const reportAnchor = (dim, item) => `${reportUrl}#${dim.id}-${item.key}`;
   const fullReportHTML = reportUrl
@@ -509,8 +528,7 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
         <div class="pw-card-grid">`;
 
     dim.items.forEach(item => {
-      const entry = sectionEntry(dimData, item);
-      const data = entry ? entry.data : null;
+      const data = sectionData(dimData, item);
       const score = parseScore(data);
       const blades = item.blades || 4;
       const filled = data ? (score ? score.filled : blades) : 0;
@@ -582,8 +600,7 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
       if (!card) return;
 
       const itemDef = dim.items.find(i => i.key === card.dataset.key);
-      const entry   = sectionEntry(dimData, itemDef);
-      const data    = entry ? entry.data : null;
+      const data    = sectionData(dimData, itemDef);
 
       const opening = card !== activeCard;
       if (activeCard) { activeCard.classList.remove('active'); activeCard = null; }
@@ -1087,32 +1104,36 @@ function renderRepoListHtml() {
     ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Not published" aria-label="Not published"></span>'}
     <a class="repoLink" data-repo="${encodeURIComponent(repo.nameWithOwner)}">
       <h3 class="text-center">
-        <span title="Name">${repo.name}</span>
-        <small><span title="Owner">${repo.owner}</span></small>
-        <small><span title="Primary Language">${repo.language || '-'}</span></small>
+        <span title="Name">${escapeHTML(repo.name)}</span>
+        <small><span title="Owner">${escapeHTML(repo.owner)}</span></small>
+        <small><span title="Primary Language">${escapeHTML(repo.language || '-')}</span></small>
       </h3>
     </a>
     ${repo.description ? `<p>${sanitizeHTML(repo.description)}</p>` : ''}
 
     <p class="stats text-center">
-      <a href="${repo.gitUrl}" title="GitHub Repository">
+      ${
+        safeUrl(repo.gitUrl)
+          ? `<a href="${safeUrl(repo.gitUrl)}" title="GitHub Repository">
         <span class="fa fa-github"></span>
-      </a>
+      </a>`
+          : ''
+      }
 
       ${spackDependenciesLink(repo)}
       ${
-        repo.homepageUrl
+        safeUrl(repo.homepageUrl)
           ? `
-        <a href="${repo.homepageUrl}" title="Project Website">
+        <a href="${safeUrl(repo.homepageUrl)}" title="Project Website">
           <span class="fa fa-globe"></span>
         </a>
       `
           : ''
       }
       ${
-        repo.cdash
+        safeUrl(repo.cdash)
           ? `
-          <a href="${repo.cdash}" title="CDash Testing Dashboard"><img src="${window.config.baseUrl}/assets/images/logos/cdash.svg" height="20" width="20" alt="CDash"></img></a>
+          <a href="${safeUrl(repo.cdash)}" title="CDash Testing Dashboard"><img src="${window.config.baseUrl}/assets/images/logos/cdash.svg" height="20" width="20" alt="CDash"></img></a>
           ${
             repo.clangTidyMetrics
               ? `<a href="${window.config.baseUrl}/explore/project-metrics/metrics/?repo=${encodeURIComponent(repo.nameWithOwner)}" title="Code Complexity Metrics"><span class="fa fa-bar-chart"></span></a>`
@@ -1296,7 +1317,13 @@ function setVisibleRepo(newValue, shouldPushState) {
     }
     showRepoList();
   } else {
-    renderSingleRepo(decodeURIComponent(visibleRepo));
+    let repoName = visibleRepo;
+    try {
+      repoName = decodeURIComponent(visibleRepo);
+    } catch (e) {
+      // A stray "%" in a hand-typed URL: look the name up as it is.
+    }
+    renderSingleRepo(repoName);
     showSingleRepo();
   }
   if (!shouldPushState) {

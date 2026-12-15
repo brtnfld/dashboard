@@ -118,7 +118,7 @@ function draw_force_graph(areaID, adjacentAreaID) {
       .attr('class', 'd3-tip')
       .offset([-10, 0])
       .html(function (d) {
-        return `${d.id}`;
+        return escapeHTML(d.id);
       });
 
     const linkTip = d3
@@ -127,10 +127,10 @@ function draw_force_graph(areaID, adjacentAreaID) {
       .offset([-10, 0])
       .html(function (d) {
         if (currentOption=="depView") {
-          return `${d.source.id} depends on ${d.target.id}`;
+          return `${escapeHTML(d.source.id)} depends on ${escapeHTML(d.target.id)}`;
         }
         else {
-          return `${d.source.id} has dependent ${d.target.id}`;
+          return `${escapeHTML(d.source.id)} has dependent ${escapeHTML(d.target.id)}`;
         }
 
       });
@@ -1251,3 +1251,5 @@ function searchForm(event) {
     );
   });
 }
+
+document.getElementById('keyword-search')?.addEventListener('submit', searchForm);

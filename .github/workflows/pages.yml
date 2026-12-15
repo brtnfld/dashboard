@@ -40,6 +40,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           submodules: false
+          persist-credentials: false
 
       # metrics_data's collection runs commit metrics into data/YYYYMMDD/, and
       # its 12:30 UTC "Generate Dashboard Data" run adds the dashboard's
@@ -51,6 +52,9 @@ jobs:
           repository: corsa-center/metrics_data
           token: ${{ secrets.METRICS_DATA_TOKEN }}
           path: .metrics_data
+          # Only this step reads metrics_data: keep the token out of
+          # .metrics_data/.git/config for the steps after it.
+          persist-credentials: false
 
       - name: Copy data from metrics_data
         run: |

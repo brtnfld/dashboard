@@ -2,12 +2,6 @@
 title: Project Dependent Visualizations
 layout: default
 body_class: dv-landing-page
-ext-js:
-  - https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js
-  - https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js
-  - https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js
-js:
-  - js/explore/helpers.js
 ---
 <h2 class="page-header text-center" id="projectTitle">Project Dependent Visualizations</h2>
 
@@ -108,31 +102,4 @@ js:
     </div>
 </div>
 
-<script>
-  (() => {
-    const modal = document.querySelector("[data-guide-modal]");
-    const openButton = document.querySelector("[data-guide-open]");
-    const closeButton = document.querySelector("[data-guide-close]");
-    if (!modal || !openButton || !closeButton) return;
-
-    const closeGuide = () => {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
-      openButton.focus();
-    };
-
-    openButton.addEventListener("click", () => {
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      closeButton.focus();
-    });
-
-    closeButton.addEventListener("click", closeGuide);
-    modal.addEventListener("click", event => {
-      if (event.target === modal) closeGuide();
-    });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && modal.classList.contains("open")) closeGuide();
-    });
-  })();
-</script>
+<script src="{{ 'js/explore/dependent-view/guide-modal.js' | relative_url }}"></script>
