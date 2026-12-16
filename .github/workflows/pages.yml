@@ -100,29 +100,16 @@ jobs:
             done
           done
 
-          # Unpublished packages' metrics stay out of the public site. A
-          # folder is dropped if intReposInfo.json marks its package
-          # unpublished (by any part of its name after the owner), if
-          # its own metadata does, or if its metrics.json can't be read.
-          unpublished=$(jq -r '.data[] | select(.published == false)
-                               | (.nameWithOwner // "") | split("/") | .[1:][]' \
-                          explore/github-data/intReposInfo.json | sort -u)
-          dropped=0
-          for dest in explore/github-data/*-metrics/; do
-            name=$(basename "$dest" -metrics)
-            if grep -qxF -- "$name" <<<"$unpublished" \
-               || ! jq -e '.metadata.published != false' "$dest/metrics.json" >/dev/null 2>&1; then
-              rm -rf "$dest"
-              dropped=$((dropped + 1))
-            else
-              # metadata is the package's catalog entry; drop any password hash.
-              jq -a 'del(.metadata.password_sha256)' "$dest/metrics.json" > "$dest/metrics.json.tmp"
-              mv "$dest/metrics.json.tmp" "$dest/metrics.json"
-            fi
-          done
-          echo "Left out the metrics of $dropped unpublished or unreadable packages"
-
           rm -rf .metrics_data
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # Unpublished packages' metrics are encrypted to the package's preview
+      # key, or left out when it has none (js/preview-key.js).
+      - name: Protect unpublished packages' metrics
+        run: node .github/scripts/protect_unpublished.js explore/github-data
 
       # The catalog loads a small index for its list and one repository's
       # file for its page, instead of all of intReposInfo.json for each.

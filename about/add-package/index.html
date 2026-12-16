@@ -4,6 +4,7 @@ layout: default
 css:
   - css/add-package.css
 js:
+  - js/preview-key.js
   - js/add-package.js
 ---
 
@@ -120,8 +121,26 @@ js:
     <div class="radio">
       <label>
         <input type="radio" name="published" value="false" />
-        Unpublished: hidden from the catalog list by default, and its metrics are collected but not shown on this site
+        Unpublished: hidden from the catalog list by default, and its metrics are shown only with
+        the package's preview password
       </label>
+    </div>
+
+    <div class="form-group" id="ap-passphrase-group" hidden>
+      <label for="ap-passphrase">Preview password</label>
+      <div class="input-group">
+        <input type="text" class="form-control ap-passphrase" id="ap-passphrase" readonly />
+        <span class="input-group-btn">
+          <button type="button" class="btn btn-default" id="ap-passphrase-new">Suggest another</button>
+          <button type="button" class="btn btn-default" id="ap-passphrase-copy">Copy</button>
+        </span>
+      </div>
+      <p class="help-block">
+        The package's maintainers enter this password on its catalog page to see its metrics before
+        they're published. <strong>Save it now:</strong> it isn't stored anywhere. Only a public key
+        made from it goes in the file. A lost password can be
+        <a href="#change-password">replaced</a>.
+      </p>
     </div>
   </fieldset>
 
@@ -154,3 +173,54 @@ js:
 
   <button type="submit" class="btn btn-primary" id="ap-build">Create the file</button>
 </form>
+
+<h3 id="change-password">Change a package's preview password</h3>
+
+<p>
+  For an unpublished package that's already listed. This makes a new preview password and opens an
+  issue to replace the package's preview key. A maintainer reviews the pull request, and whoever
+  added the package is notified. The new password works once the pull request is merged and the
+  package's metrics are next collected.
+</p>
+
+<form id="change-password-form" class="add-package-form" novalidate>
+  <div class="form-group">
+    <label for="cp-repo-url">Repository URL <span class="ap-required">required</span></label>
+    <input type="url" class="form-control" id="cp-repo-url" name="repo_url" required
+      placeholder="https://github.com/owner/repo" autocomplete="off" />
+  </div>
+
+  <div class="form-group">
+    <label for="cp-passphrase">New preview password</label>
+    <div class="input-group">
+      <input type="text" class="form-control ap-passphrase" id="cp-passphrase" readonly />
+      <span class="input-group-btn">
+        <button type="button" class="btn btn-default" id="cp-passphrase-new">Suggest another</button>
+        <button type="button" class="btn btn-default" id="cp-passphrase-copy">Copy</button>
+      </span>
+    </div>
+    <p class="help-block"><strong>Save it now:</strong> it isn't stored anywhere.</p>
+  </div>
+
+  <div class="alert alert-danger" id="cp-errors" role="alert" hidden></div>
+
+  <div class="ap-preview" id="cp-preview" hidden>
+    <pre id="cp-yaml"></pre>
+    <p>
+      The button opens a <strong>Change preview password</strong> issue on GitHub with the new key
+      filled in. Click <strong>Submit new issue</strong>.
+    </p>
+    <p>
+      <a class="btn btn-primary" id="cp-open" target="_blank" rel="noopener">
+        <span class="fa fa-github" aria-hidden="true"></span> Submit on GitHub
+      </a>
+    </p>
+  </div>
+
+  <button type="submit" class="btn btn-primary" id="cp-build">Create the change</button>
+</form>
+
+<p class="help-block">
+  Preview passwords are words from the
+  <a href="https://www.eff.org/dice">EFF short word list</a> (CC BY 3.0 US).
+</p>

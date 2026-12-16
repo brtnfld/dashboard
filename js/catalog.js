@@ -119,15 +119,122 @@ function renderSingleRepoError(queryParam) {
 }
 
 /**
- * In place of the metrics of a package whose owners haven't published them.
+ * In place of the metrics of an unpublished package that has no preview.
  */
 function renderUnpublishedNotice() {
   document.getElementById('metrics-section').innerHTML = `
     <p class="catalog-unpublished-notice">
       <span class="fa fa-lock" aria-hidden="true"></span>
-      This package's metrics are collected but not yet published.
+      This package's metrics aren't published yet.
     </p>
   `;
+}
+
+// "Remember on this device" keeps the secret the password derives, not the
+// password, per package.
+const PREVIEW_KEY_PREFIX = 'preview-secret:';
+
+function storedPreviewSecret(repoName) {
+  for (const storage of ['sessionStorage', 'localStorage']) {
+    try {
+      const secret = window[storage].getItem(PREVIEW_KEY_PREFIX + repoName);
+      if (secret) return secret;
+    } catch (e) {
+      // Storage unavailable (private browsing, blocked site data).
+    }
+  }
+  return null;
+}
+
+function storePreviewSecret(repoName, secret, remember) {
+  try {
+    window[remember ? 'localStorage' : 'sessionStorage'].setItem(PREVIEW_KEY_PREFIX + repoName, secret);
+  } catch (e) {
+    // Storage unavailable: the page still unlocks, just not on the next visit.
+  }
+}
+
+function forgetPreviewSecret(repoName) {
+  for (const storage of ['sessionStorage', 'localStorage']) {
+    try {
+      window[storage].removeItem(PREVIEW_KEY_PREFIX + repoName);
+    } catch (e) {
+      // Nothing to forget.
+    }
+  }
+}
+
+/**
+ * An unpublished package's file from the site build: an envelope encrypted
+ * to its preview key (.github/scripts/protect_unpublished.js), or null.
+ */
+function fetchPreviewFile(repoName, file) {
+  const path = `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/${file}.enc`;
+  return fetch(path)
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null);
+}
+
+/**
+ * Decrypt an unpublished package's metrics with a secret from
+ * PreviewKey.unlock() and show them; the full report opens from a blob URL.
+ * Rejects if the secret doesn't fit (a stale "Remember on this device").
+ */
+async function showPreview(repo, repoName, envelope, secret) {
+  const decode = (bytes) => new TextDecoder().decode(bytes);
+  const metrics = JSON.parse(decode(await PreviewKey.decrypt(envelope, secret)));
+  let reportUrl = null;
+  const reportEnvelope = await fetchPreviewFile(repoName, 'report.html');
+  if (reportEnvelope) {
+    const report = await PreviewKey.decrypt(reportEnvelope, secret);
+    reportUrl = URL.createObjectURL(new Blob([report], { type: 'text/html' }));
+  }
+  renderMetrics(metrics, repoName, !!repo.clangTidyMetrics, reportUrl);
+}
+
+/**
+ * Ask for an unpublished package's preview password, then show its metrics.
+ */
+function renderPreviewUnlock(repo, repoName, envelope) {
+  const section = document.getElementById('metrics-section');
+  section.innerHTML = `
+    <form class="preview-unlock" id="preview-unlock">
+      <p>
+        <span class="fa fa-lock" aria-hidden="true"></span>
+        This package's metrics aren't published yet. Its maintainers can view them with the
+        package's preview password.
+      </p>
+      <label for="preview-password">Preview password</label>
+      <input id="preview-password" class="form-control" type="password" autocomplete="current-password" required />
+      <label class="preview-remember">
+        <input id="preview-remember" type="checkbox" /> Remember on this device
+      </label>
+      <button type="submit" class="btn btn-primary">Unlock</button>
+      <p id="preview-status" class="preview-status" role="status" aria-live="polite"></p>
+    </form>
+  `;
+  const form = document.getElementById('preview-unlock');
+  const status = document.getElementById('preview-status');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = 'Unlocking...';
+    try {
+      const secret = await PreviewKey.unlock(document.getElementById('preview-password').value, envelope);
+      if (!secret) {
+        status.textContent = 'That password is not right for this package.';
+        return;
+      }
+      storePreviewSecret(repoName, secret, document.getElementById('preview-remember').checked);
+      await showPreview(repo, repoName, envelope, secret);
+    } catch (err) {
+      console.error(err);
+      status.textContent = "Couldn't unlock the metrics in this browser. A browser from the last year is needed.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 }
 
 /**
@@ -237,9 +344,25 @@ function renderSingleRepo(queryParam) {
   fetchRepoInfo(queryParam)
     .then((repo) => {
       if (repo && repo.published === false) {
-        // The site build leaves out an unpublished package's metrics.
+        // The site build encrypts an unpublished package's metrics to its
+        // preview key, or leaves them out when it has none.
         renderSingleRepoHTML(repo);
-        renderUnpublishedNotice();
+        fetchPreviewFile(queryParam, 'metrics.json').then((envelope) => {
+          if (!envelope) {
+            renderUnpublishedNotice();
+            return;
+          }
+          const secret = storedPreviewSecret(queryParam);
+          if (!secret) {
+            renderPreviewUnlock(repo, queryParam, envelope);
+            return;
+          }
+          showPreview(repo, queryParam, envelope, secret).catch(() => {
+            // The package has a new preview key since this was remembered.
+            forgetPreviewSecret(queryParam);
+            renderPreviewUnlock(repo, queryParam, envelope);
+          });
+        });
       } else if (repo) {
         const hasClangTidyMetrics = !!repo.clangTidyMetrics;
         fetchMetrics(queryParam).then((metricsData) => {
@@ -283,8 +406,10 @@ function fetchMetrics(repoName) {
  * @param {Object|null} metrics parsed metrics.json (null = no data available)
  * @param {string} repoName repository name (owner/repo format)
  * @param {boolean} hasClangTidyMetrics whether this repo publishes clang-tidy data via CDash
+ * @param {string|null} [previewReportUrl] for an unlocked unpublished package,
+ *   its decrypted report.html (a blob URL), or null when it has none
  */
-function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
+function renderMetrics(metrics, repoName, hasClangTidyMetrics, previewReportUrl) {
   const metricsSection = document.getElementById('metrics-section');
   // The impact/ecosystem/quality sections, under `formatted` in files
   // written since corsa-center/metrics#110 and at the top level before.
@@ -491,9 +616,12 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   // as one page, with an anchor per metric named by its path
   // (ecosystem/active_maintenance -> #ecosystem-active_maintenance). Links
   // to it stay hidden until a HEAD request confirms this package has one.
-  const reportUrl = metrics
-    ? `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/report.html`
-    : null;
+  const isPreview = previewReportUrl !== undefined;
+  const reportUrl = isPreview
+    ? previewReportUrl
+    : metrics
+      ? `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/report.html`
+      : null;
   const reportAnchor = (dim, item) => `${reportUrl}#${dim.id}-${item.key}`;
   const fullReportHTML = reportUrl
     ? `<div class="pw-report-row"><a class="pw-report-link" href="${reportUrl}" target="_blank" rel="noopener"><span class="fa fa-file-text-o"></span> Full report</a></div>`
@@ -573,7 +701,9 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   html += '</div>';
   metricsSection.innerHTML = html;
 
-  if (reportUrl) {
+  if (reportUrl && isPreview) {
+    metricsSection.querySelector('.pw-metrics-container').classList.add('pw-has-report');
+  } else if (reportUrl) {
     fetch(reportUrl, { method: 'HEAD' })
       .then((res) => {
         if (res.ok) metricsSection.querySelector('.pw-metrics-container').classList.add('pw-has-report');
@@ -1106,7 +1236,7 @@ function renderRepoListHtml() {
       }
       return `
   <div class="catalog-grid-item" ${anchorId ? `id="${anchorId}"` : ''}>
-    ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Metrics not yet published" aria-label="Metrics not yet published"></span>'}
+    ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Not yet published" aria-label="Not yet published"></span>'}
     <a class="repoLink" data-repo="${encodeURIComponent(repo.nameWithOwner)}">
       <h3 class="text-center">
         <span title="Name">${escapeHTML(repo.name)}</span>
