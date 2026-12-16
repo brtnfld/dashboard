@@ -1,0 +1,40 @@
+_layouts/catalog.html
+  s_faa3d5fee9f692::t_757d96dc52a30f 87
+about/add-package/index.html
+  s_faa3d5fee9f692::t_96d4a5c9ad9a71 7,124-125,128-144,176-226
+assets/wordlists/eff-short-1.txt
+  s_faa3d5fee9f692::t_c4f91541b80231 1-1295
+css/add-package.scss
+  s_faa3d5fee9f692::t_e8a5ac3d39046a 74-79
+js/catalog.js
+  s_faa3d5fee9f692::t_13db6dfb9dd81d 122,128,133-239,347-348,350-365,409-410,412,619-624,704-706,1239
+js/add-package.js
+  s_faa3d5fee9f692::t_efc9891e31ac32 51
+  s_faa3d5fee9f692::t_57713be2ebc85d 7-11,28-50,52-69,216,218,291-300,318-322,342-384
+_sass/main.scss
+  s_faa3d5fee9f692::t_69c554c655283e 198-199,203-222
+  s_faa3d5fee9f692::t_8f126768f8d581 223
+.github/workflows/pages.yml
+  s_faa3d5fee9f692::t_705d846746d979 105-112
+  s_faa3d5fee9f692::t_76c53dfb3cae4d 113
+js/preview-key.js
+  s_faa3d5fee9f692::t_a5662be6733039 1-182
+.github/scripts/protect_unpublished.js
+  s_faa3d5fee9f692::t_5c23c92fb86063 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bc70bdd696fa6305e28c6f09542ffc7e30dbc1bd",
+  "prompts": {},
+  "sessions": {
+    "s_faa3d5fee9f692": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58e5a239-1b2f-4c17-b791-2088cfb0d045",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
