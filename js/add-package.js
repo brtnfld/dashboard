@@ -293,7 +293,7 @@
     try {
       yaml = await buildYaml(repo);
     } catch (err) {
-      showErrors(["Couldn't make the preview key in this browser. A browser from the last year is needed."]);
+      showErrors(["Couldn't make the preview key in this browser. Please update your browser to a more recent version."]);
       return;
     } finally {
       $('ap-build').disabled = false;
@@ -379,7 +379,7 @@
       $('cp-preview').hidden = false;
       $('cp-build').hidden = true;
     } catch (err) {
-      box.textContent = "Couldn't make the preview key in this browser. A browser from the last year is needed.";
+      box.textContent = "Couldn't make the preview key in this browser. Please update your browser to a more recent version.";
       box.hidden = false;
     } finally {
       $('cp-build').disabled = false;
