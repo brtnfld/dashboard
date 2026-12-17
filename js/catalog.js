@@ -118,14 +118,21 @@ function renderSingleRepoError(queryParam) {
   `;
 }
 
+/** The add-package page's change form, with this package's URL filled in. */
+function changePasswordUrl(repo) {
+  return `${window.config.baseUrl}/about/add-package/?change=${encodeURIComponent(repo.url || '')}#change-password`;
+}
+
 /**
  * In place of the metrics of an unpublished package that has no preview.
  */
-function renderUnpublishedNotice() {
+function renderUnpublishedNotice(repo) {
   document.getElementById('metrics-section').innerHTML = `
     <p class="catalog-unpublished-notice">
       <span class="fa fa-lock" aria-hidden="true"></span>
-      This package's metrics aren't published yet.
+      This package's metrics aren't published yet, and it has no preview password.
+      <a href="${changePasswordUrl(repo)}">Set a preview password</a> to see them before they're
+      published. A password that was just set works after the next site rebuild (daily at 13:30 UTC).
     </p>
   `;
 }
@@ -197,8 +204,7 @@ async function showPreview(repo, repoName, envelope, secret) {
  */
 function renderPreviewUnlock(repo, repoName, envelope) {
   const section = document.getElementById('metrics-section');
-  // The add-package page's change form, with this package's URL filled in.
-  const changeUrl = `${window.config.baseUrl}/about/add-package/?change=${encodeURIComponent(repo.url || '')}#change-password`;
+  const changeUrl = changePasswordUrl(repo);
   section.innerHTML = `
     <form class="preview-unlock" id="preview-unlock">
       <p>
@@ -351,7 +357,7 @@ function renderSingleRepo(queryParam) {
         renderSingleRepoHTML(repo);
         fetchPreviewFile(queryParam, 'metrics.json').then((envelope) => {
           if (!envelope) {
-            renderUnpublishedNotice();
+            renderUnpublishedNotice(repo);
             return;
           }
           const secret = storedPreviewSecret(queryParam);

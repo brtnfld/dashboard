@@ -138,7 +138,9 @@ js:
       <p class="help-block">
         This password must be entered on the catalog page to see the project metrics before they're
         published. <strong>Make sure to copy it now as you will not be able to see this again.</strong>
-        A forgotten password can only be <a href="#change-password">replaced</a>.
+        A forgotten password can only be <a href="#change-password">replaced</a>. It works once the
+        pull request is merged and the package's metrics have been collected, and the site has
+        rebuilt (daily at 13:30 UTC).
       </p>
     </div>
   </fieldset>
@@ -178,9 +180,15 @@ js:
 <p>
   For an unpublished package that's already listed. This makes a new preview password and opens an
   issue to replace the package's preview key. A maintainer reviews the pull request, and whoever
-  added the package is notified. The new password works once the pull request is merged and the
-  package's metrics are next collected.
+  added the package is notified. The new password works once the pull request is merged, the
+  package's metrics are next collected, and the site has rebuilt (daily at 13:30 UTC).
 </p>
+
+<div class="alert alert-warning">
+  <strong>Unpublished packages added before December 2026 need a new preview password.</strong>
+  Their old passwords no longer work, and their metrics stay hidden until a new password is set
+  with this form.
+</div>
 
 <form id="change-password-form" class="add-package-form" novalidate>
   <div class="form-group">
