@@ -342,6 +342,9 @@
 
   // ── Change a package's preview password ─────────────────────────────────
   const changeForm = $('change-password-form');
+  // From the catalog's "Forgotten password?" link: ?change=<repository URL>.
+  const changeRepo = new URLSearchParams(window.location.search).get('change');
+  if (changeRepo && /^https:\/\//.test(changeRepo)) $('cp-repo-url').value = changeRepo;
   const invalidateChange = () => {
     $('cp-preview').hidden = true;
     $('cp-build').hidden = false;

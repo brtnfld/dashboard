@@ -197,6 +197,8 @@ async function showPreview(repo, repoName, envelope, secret) {
  */
 function renderPreviewUnlock(repo, repoName, envelope) {
   const section = document.getElementById('metrics-section');
+  // The add-package page's change form, with this package's URL filled in.
+  const changeUrl = `${window.config.baseUrl}/about/add-package/?change=${encodeURIComponent(repo.url || '')}#change-password`;
   section.innerHTML = `
     <form class="preview-unlock" id="preview-unlock">
       <p>
@@ -209,6 +211,7 @@ function renderPreviewUnlock(repo, repoName, envelope) {
         <input id="preview-remember" type="checkbox" /> Remember on this device
       </label>
       <button type="submit" class="btn btn-primary">Unlock</button>
+      <a class="preview-forgot" href="${changeUrl}">Forgotten password?</a>
       <p id="preview-status" class="preview-status" role="status" aria-live="polite"></p>
     </form>
   `;
