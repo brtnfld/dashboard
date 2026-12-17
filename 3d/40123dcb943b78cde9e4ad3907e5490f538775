@@ -1,0 +1,19 @@
+js/add-package.js
+  s_faa3d5fee9f692::t_2db0dd1a14e5cd 296,382
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3d40123dcb943b78cde9e4ad3907e5490f538775",
+  "prompts": {},
+  "sessions": {
+    "s_faa3d5fee9f692": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58e5a239-1b2f-4c17-b791-2088cfb0d045",
+        "model": "unknown"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
