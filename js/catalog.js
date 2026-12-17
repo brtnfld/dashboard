@@ -865,7 +865,7 @@ const SUBMETRIC_DESCRIPTIONS = {
   // 4.1.1 renders its own labels instead of the report's five sub-metric
   // names (see METRICS_CATALOG.md) -- these compose the Citation Score.
   "Formal Citations": "Peer-reviewed academic citation count from Semantic Scholar and OpenAlex. Weighted 40% of the Citation Score.",
-  "Informal Mentions": "Mentions in blog posts, documentation, and other non-peer-reviewed sources, via Semantic Scholar. Weighted 20% of the Citation Score.",
+  "Informal Mentions": "Semantic Scholar papers whose title or abstract names the package. Weighted 20% of the Citation Score.",
   "Dependent Packages": "Count of downstream dependents. GitHub's API has no direct 'used by' count, so fork count is used as a proxy. Weighted 30% of the Citation Score.",
   "GitHub Stars": "Star count from the GitHub API. Shown as context alongside the Citation Score; not itself weighted into it.",
   "GitHub Forks": "Fork count from the GitHub API. Shown as context alongside the Citation Score; not itself weighted into it -- the same count also stands in for Dependent Packages, which is weighted.",
