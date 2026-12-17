@@ -86,16 +86,30 @@ jobs:
             [[ "$day" < "$CUTOFF" ]] && continue
             for pkg_dir in "$day_dir"*-metrics/; do
               pkg_name=$(basename "$pkg_dir")
-              rm -rf "explore/github-data/$pkg_name"
-              cp -r "$pkg_dir" "explore/github-data/$pkg_name"
+              dest="explore/github-data/$pkg_name"
+              rm -rf "$dest"
+              cp -r "$pkg_dir" "$dest"
               # Collected before the collector wrote generated_at itself.
-              jq -a --arg t "${day:0:4}-${day:4:2}-${day:6:2}T00:00:00Z" '.generated_at //= $t' \
-                "explore/github-data/$pkg_name/metrics.json" > metrics.json.tmp \
-                && mv metrics.json.tmp "explore/github-data/$pkg_name/metrics.json"
+              if jq -a --arg t "${day:0:4}-${day:4:2}-${day:6:2}T00:00:00Z" '.generated_at //= $t' \
+                   "$dest/metrics.json" > "$dest/metrics.json.tmp"; then
+                mv "$dest/metrics.json.tmp" "$dest/metrics.json"
+              else
+                rm -f "$dest/metrics.json.tmp"
+                echo "::warning::Could not read $day/$pkg_name/metrics.json"
+              fi
             done
           done
 
           rm -rf .metrics_data
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # Unpublished packages' metrics are encrypted to the package's preview
+      # key, or left out when it has none (js/preview-key.js).
+      - name: Protect unpublished packages' metrics
+        run: node .github/scripts/protect_unpublished.js explore/github-data
 
       # The catalog loads a small index for its list and one repository's
       # file for its page, instead of all of intReposInfo.json for each.

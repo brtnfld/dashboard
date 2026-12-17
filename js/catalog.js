@@ -119,6 +119,127 @@ function renderSingleRepoError(queryParam) {
 }
 
 /**
+ * In place of the metrics of an unpublished package that has no preview.
+ */
+function renderUnpublishedNotice() {
+  document.getElementById('metrics-section').innerHTML = `
+    <p class="catalog-unpublished-notice">
+      <span class="fa fa-lock" aria-hidden="true"></span>
+      This package's metrics aren't published yet.
+    </p>
+  `;
+}
+
+// "Remember on this device" keeps the secret the password derives, not the
+// password, per package.
+const PREVIEW_KEY_PREFIX = 'preview-secret:';
+
+function storedPreviewSecret(repoName) {
+  for (const storage of ['sessionStorage', 'localStorage']) {
+    try {
+      const secret = window[storage].getItem(PREVIEW_KEY_PREFIX + repoName);
+      if (secret) return secret;
+    } catch (e) {
+      // Storage unavailable (private browsing, blocked site data).
+    }
+  }
+  return null;
+}
+
+function storePreviewSecret(repoName, secret, remember) {
+  try {
+    window[remember ? 'localStorage' : 'sessionStorage'].setItem(PREVIEW_KEY_PREFIX + repoName, secret);
+  } catch (e) {
+    // Storage unavailable: the page still unlocks, just not on the next visit.
+  }
+}
+
+function forgetPreviewSecret(repoName) {
+  for (const storage of ['sessionStorage', 'localStorage']) {
+    try {
+      window[storage].removeItem(PREVIEW_KEY_PREFIX + repoName);
+    } catch (e) {
+      // Nothing to forget.
+    }
+  }
+}
+
+/**
+ * An unpublished package's file from the site build: an envelope encrypted
+ * to its preview key (.github/scripts/protect_unpublished.js), or null.
+ */
+function fetchPreviewFile(repoName, file) {
+  const path = `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/${file}.enc`;
+  return fetch(path)
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null);
+}
+
+/**
+ * Decrypt an unpublished package's metrics with a secret from
+ * PreviewKey.unlock() and show them; the full report opens from a blob URL.
+ * Rejects if the secret doesn't fit (a stale "Remember on this device").
+ */
+async function showPreview(repo, repoName, envelope, secret) {
+  const decode = (bytes) => new TextDecoder().decode(bytes);
+  const metrics = JSON.parse(decode(await PreviewKey.decrypt(envelope, secret)));
+  let reportUrl = null;
+  const reportEnvelope = await fetchPreviewFile(repoName, 'report.html');
+  if (reportEnvelope) {
+    const report = await PreviewKey.decrypt(reportEnvelope, secret);
+    reportUrl = URL.createObjectURL(new Blob([report], { type: 'text/html' }));
+  }
+  renderMetrics(metrics, repoName, !!repo.clangTidyMetrics, reportUrl);
+}
+
+/**
+ * Ask for an unpublished package's preview password, then show its metrics.
+ */
+function renderPreviewUnlock(repo, repoName, envelope) {
+  const section = document.getElementById('metrics-section');
+  // The add-package page's change form, with this package's URL filled in.
+  const changeUrl = `${window.config.baseUrl}/about/add-package/?change=${encodeURIComponent(repo.url || '')}#change-password`;
+  section.innerHTML = `
+    <form class="preview-unlock" id="preview-unlock">
+      <p>
+        <span class="fa fa-lock" aria-hidden="true"></span>
+        A preview password is required to view this package's metrics.
+      </p>
+      <label for="preview-password">Preview password</label>
+      <input id="preview-password" class="form-control" type="password" autocomplete="current-password" required />
+      <label class="preview-remember">
+        <input id="preview-remember" type="checkbox" /> Remember on this device
+      </label>
+      <button type="submit" class="btn btn-primary">Unlock</button>
+      <a class="preview-forgot" href="${changeUrl}">Forgotten password?</a>
+      <p id="preview-status" class="preview-status" role="status" aria-live="polite"></p>
+    </form>
+  `;
+  const form = document.getElementById('preview-unlock');
+  const status = document.getElementById('preview-status');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = 'Unlocking...';
+    try {
+      const secret = await PreviewKey.unlock(document.getElementById('preview-password').value, envelope);
+      if (!secret) {
+        status.textContent = 'Password incorrect.';
+        return;
+      }
+      storePreviewSecret(repoName, secret, document.getElementById('preview-remember').checked);
+      await showPreview(repo, repoName, envelope, secret);
+    } catch (err) {
+      console.error(err);
+      status.textContent = 'This browser does not support unlocking metrics. Please update to a later version.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+/**
  * Link to the Spack page for the package built from this repository, which
  * is often not named after it (SCOREC/core is Spack's pumi). spackPackage
  * is null when Spack has no package for the repository, so there is no
@@ -224,22 +345,31 @@ function renderSingleRepoHTML(repo) {
 function renderSingleRepo(queryParam) {
   fetchRepoInfo(queryParam)
     .then((repo) => {
-      if (repo) {
+      if (repo && repo.published === false) {
+        // The site build encrypts an unpublished package's metrics to its
+        // preview key, or leaves them out when it has none.
+        renderSingleRepoHTML(repo);
+        fetchPreviewFile(queryParam, 'metrics.json').then((envelope) => {
+          if (!envelope) {
+            renderUnpublishedNotice();
+            return;
+          }
+          const secret = storedPreviewSecret(queryParam);
+          if (!secret) {
+            renderPreviewUnlock(repo, queryParam, envelope);
+            return;
+          }
+          showPreview(repo, queryParam, envelope, secret).catch(() => {
+            // The package has a new preview key since this was remembered.
+            forgetPreviewSecret(queryParam);
+            renderPreviewUnlock(repo, queryParam, envelope);
+          });
+        });
+      } else if (repo) {
         const hasClangTidyMetrics = !!repo.clangTidyMetrics;
         fetchMetrics(queryParam).then((metricsData) => {
-          const showRepo = () => {
-            renderSingleRepoHTML(repo);
-            renderMetrics(metricsData, queryParam, hasClangTidyMetrics);
-          };
-          // metrics.json carries the package's metrics_data catalog entry as
-          // `metadata`. Only an explicit `published: false` asks for a
-          // password, so packages without that entry stay visible.
-          const metadata = (metricsData && metricsData.metadata) || {};
-          if (metadata.published === false && !isUnlocked(queryParam, metadata.password_sha256)) {
-            renderWithPassword(queryParam, metadata.password_sha256, showRepo);
-          } else {
-            showRepo();
-          }
+          renderSingleRepoHTML(repo);
+          renderMetrics(metricsData, queryParam, hasClangTidyMetrics);
         });
       } else {
         renderSingleRepoError(queryParam);
@@ -278,8 +408,10 @@ function fetchMetrics(repoName) {
  * @param {Object|null} metrics parsed metrics.json (null = no data available)
  * @param {string} repoName repository name (owner/repo format)
  * @param {boolean} hasClangTidyMetrics whether this repo publishes clang-tidy data via CDash
+ * @param {string|null} [previewReportUrl] for an unlocked unpublished package,
+ *   its decrypted report.html (a blob URL), or null when it has none
  */
-function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
+function renderMetrics(metrics, repoName, hasClangTidyMetrics, previewReportUrl) {
   const metricsSection = document.getElementById('metrics-section');
   // The impact/ecosystem/quality sections, under `formatted` in files
   // written since corsa-center/metrics#110 and at the top level before.
@@ -486,9 +618,12 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   // as one page, with an anchor per metric named by its path
   // (ecosystem/active_maintenance -> #ecosystem-active_maintenance). Links
   // to it stay hidden until a HEAD request confirms this package has one.
-  const reportUrl = metrics
-    ? `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/report.html`
-    : null;
+  const isPreview = previewReportUrl !== undefined;
+  const reportUrl = isPreview
+    ? previewReportUrl
+    : metrics
+      ? `${window.config.baseUrl}/explore/github-data/${encodeURIComponent(repoName.split('/')[1])}-metrics/report.html`
+      : null;
   const reportAnchor = (dim, item) => `${reportUrl}#${dim.id}-${item.key}`;
   const fullReportHTML = reportUrl
     ? `<div class="pw-report-row"><a class="pw-report-link" href="${reportUrl}" target="_blank" rel="noopener"><span class="fa fa-file-text-o"></span> Full report</a></div>`
@@ -568,7 +703,9 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
   html += '</div>';
   metricsSection.innerHTML = html;
 
-  if (reportUrl) {
+  if (reportUrl && isPreview) {
+    metricsSection.querySelector('.pw-metrics-container').classList.add('pw-has-report');
+  } else if (reportUrl) {
     fetch(reportUrl, { method: 'HEAD' })
       .then((res) => {
         if (res.ok) metricsSection.querySelector('.pw-metrics-container').classList.add('pw-has-report');
@@ -1101,7 +1238,7 @@ function renderRepoListHtml() {
       }
       return `
   <div class="catalog-grid-item" ${anchorId ? `id="${anchorId}"` : ''}>
-    ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Not published" aria-label="Not published"></span>'}
+    ${repo.published !== false ? '' : '<span class="fa fa-lock catalog-lock-icon" title="Not yet published" aria-label="Not yet published"></span>'}
     <a class="repoLink" data-repo="${encodeURIComponent(repo.nameWithOwner)}">
       <h3 class="text-center">
         <span title="Name">${escapeHTML(repo.name)}</span>
@@ -1213,84 +1350,6 @@ function showSingleRepo() {
 }
 
 /**
- * Show a login form for an unpublished package; call onUnlock once the
- * entered password matches.
- *
- * This is a courtesy gate, not access control: the site is static, so the
- * metrics.json behind it (and the hash checked here) can be fetched directly.
- *
- * @param {string} repoName repository name (owner/repo format)
- * @param {string|undefined} passwordHash hex SHA-256 of the package's password
- * @param {Function} onUnlock renders the package page
- */
-function renderWithPassword(repoName, passwordHash, onUnlock) {
-  ELEMENT_SINGLE_REPO_TARGET.innerHTML = `
-      <div id="authn_content" class="authn-content">
-      <div class="authn-page">
-        <div class="authn-form">
-          <div class="authn-instructions">
-            <p class="authn-title">Login Required</p>
-            <p>This page has not yet been made public. Please login to continue.</p>
-          </div>
-          <hr class="authn-hr" />
-
-          <p id="authn-error" class="authn-error" hidden></p>
-          <form id="authn-form" action="#" method="post">
-            <input
-              id="authn-password"
-              type="password"
-              name="password"
-              placeholder="Password"
-              autofocus
-            />
-
-            <label
-              id="authn-remember-label"
-              class="authn-remember"
-            >
-              <input id="authn-remember" type="checkbox" name="remember" />
-              Remember me
-            </label>
-
-            <input
-              type="submit"
-              class="authn-login-button"
-              value="Login"
-            />
-          </form>
-        </div>
-      </div>
-    </div>
-      `;
-    document
-        .getElementById("authn-form")
-        .addEventListener("submit", async function (e) {
-          e.preventDefault();
-
-          const password = document.getElementById(
-              "authn-password"
-            ).value,
-            isRememberChecked = document.getElementById(
-              "authn-remember"
-            ).checked;
-
-          const error = document.getElementById("authn-error");
-          if (!passwordHash) {
-            error.textContent = "No password has been set for this package yet.";
-            error.hidden = false;
-            return;
-          }
-          if (await checkPassword(password, passwordHash)) {
-            rememberUnlock(repoName, passwordHash, isRememberChecked);
-            onUnlock();
-          } else {
-            error.textContent = "Incorrect password.";
-            error.hidden = false;
-          }
-        });
-}
-
-/**
  *
  * User has selected a visible repository. If user selects empty repository, render the list instead.
  *
@@ -1332,61 +1391,6 @@ function setVisibleRepo(newValue, shouldPushState) {
       '',
       visibleRepo ? `?repo=${visibleRepo}` : window.location.pathname,
     );
-  }
-}
-
-/**
- *
- * Check if password matches a package's password hash
- *
- * @param {string} password the password to check
- * @param {string} passwordHash hex SHA-256 of the expected password
- * @returns {Promise<boolean>}
- *
- */
-async function checkPassword(password, passwordHash) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-  return hex === String(passwordHash).toLowerCase();
-}
-
-const UNLOCK_KEY_PREFIX = 'authn-unlocked:';
-
-/**
- * Whether this package was already unlocked in this browser. The stored value
- * is the hash that was matched, so changing a package's password locks it again.
- *
- * @param {string} repoName repository name (owner/repo format)
- * @param {string|undefined} passwordHash the package's current password hash
- */
-function isUnlocked(repoName, passwordHash) {
-  if (!passwordHash) {
-    return false;
-  }
-  for (const storage of ['sessionStorage', 'localStorage']) {
-    try {
-      if (window[storage].getItem(UNLOCK_KEY_PREFIX + repoName) === passwordHash) {
-        return true;
-      }
-    } catch (e) {
-      // Storage unavailable (private browsing, blocked site data): ask again.
-    }
-  }
-  return false;
-}
-
-/**
- * Remember an unlock for this tab, or across visits when "Remember me" is checked.
- *
- * @param {string} repoName repository name (owner/repo format)
- * @param {string} passwordHash the hash that was matched
- * @param {boolean} remember keep the unlock after the browser is closed
- */
-function rememberUnlock(repoName, passwordHash, remember) {
-  try {
-    window[remember ? 'localStorage' : 'sessionStorage'].setItem(UNLOCK_KEY_PREFIX + repoName, passwordHash);
-  } catch (e) {
-    // Storage unavailable: the page still unlocks, just not on the next visit.
   }
 }
 

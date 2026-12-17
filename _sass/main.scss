@@ -190,6 +190,41 @@ a:visited {
   font-size: 14px;
 }
 
+.catalog-unpublished-notice {
+  margin: 2em 0;
+  color: #57606a;
+}
+
+.catalog-unpublished-notice .fa-lock,
+.preview-unlock .fa-lock {
+  margin-right: 0.4em;
+}
+
+.preview-unlock {
+  max-width: 28em;
+  margin: 2em auto;
+  text-align: left;
+}
+
+.preview-unlock input[type="password"] {
+  margin-bottom: 0.6em;
+}
+
+.preview-unlock .preview-remember {
+  display: block;
+  font-weight: normal;
+  margin-bottom: 0.8em;
+}
+
+.preview-unlock .preview-forgot {
+  margin-left: 1em;
+}
+
+.preview-unlock .preview-status {
+  margin-top: 0.8em;
+  color: #57606a;
+}
+
 .catalog-grid-item:hover {
   border: 1px solid $primary-color;
   box-shadow: 3px 3px #ddd;

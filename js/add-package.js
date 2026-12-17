@@ -4,6 +4,11 @@
  * package" issue form with the file filled in. A workflow there checks the
  * file and opens the pull request, so the submitter doesn't need a fork. Nothing is sent anywhere by this page except read-only requests to
  * the public GitHub and GitLab APIs.
+ *
+ * An unpublished package gets a generated preview password. Only the public
+ * key it derives (js/preview-key.js) goes in the file; the password stays in
+ * the browser. The "Change a package's preview password" form makes a new one
+ * for a listed package.
  */
 (function () {
   'use strict';
@@ -19,6 +24,48 @@
   const $ = (id) => document.getElementById(id);
   const form = $('add-package-form');
   if (!form) return;
+
+  const words = fetch(`${window.config.baseUrl}/assets/wordlists/eff-short-1.txt`)
+    .then((res) => res.text())
+    .then((text) => text.split('\n').map((w) => w.trim()).filter(Boolean));
+
+  /**
+   * A generated preview password with "Suggest another" and "Copy" buttons.
+   * @param {string} prefix the ids' prefix: <prefix>-passphrase, -new, -copy
+   * @param {Function} onChange called when a new password is suggested
+   */
+  function passphraseControl(prefix, onChange) {
+    const input = $(`${prefix}-passphrase`);
+    const suggest = async () => {
+      input.value = PreviewKey.generatePassphrase(await words);
+      onChange();
+    };
+    $(`${prefix}-passphrase-new`).addEventListener('click', suggest);
+    $(`${prefix}-passphrase-copy`).addEventListener('click', async (e) => {
+      const button = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(input.value);
+        button.textContent = 'Copied';
+      } catch (err) {
+        input.select();
+        button.textContent = 'Selected: copy it';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+    suggest();
+    return () => input.value;
+  }
+
+  /** preview_key lines for a package file, from a preview password. */
+  async function previewKeyYaml(passphrase) {
+    const key = await PreviewKey.createPreviewKey(passphrase);
+    return [
+      'preview_key:',
+      `  x25519: ${yamlString(key.x25519)}`,
+      `  salt: ${yamlString(key.salt)}`,
+      `  iterations: ${key.iterations}`,
+    ];
+  }
 
   /**
    * Split a repository URL into its host and project path. GitHub paths are
@@ -76,11 +123,6 @@
     } catch (e) {
       return false;
     }
-  }
-
-  async function sha256Hex(text) {
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
   }
 
   function field(name) {
@@ -168,15 +210,12 @@
         errors.push(`${label} must be a URL starting with https://.`);
       }
     }
-    if (!isPublished() && !$('ap-password').value) {
-      errors.push('Enter a password for the unpublished package.');
-    }
     return errors;
   }
 
   async function buildYaml(repo) {
     const lines = ['schema: 1', `published: ${isPublished()}`];
-    if (!isPublished()) lines.push(`password_sha256: ${await sha256Hex($('ap-password').value)}`);
+    if (!isPublished()) lines.push(...(await previewKeyYaml(passphrase())));
     lines.push(`name: ${yamlString(field('name'))}`);
     if (field('description')) lines.push(`description: ${yamlString(field('description'))}`);
     lines.push(`repo_type: ${form.elements.repo_type.value}`);
@@ -249,7 +288,16 @@
     }
 
     const fileName = configFileName(repo);
-    const yaml = await buildYaml(repo);
+    $('ap-build').disabled = true;
+    let yaml;
+    try {
+      yaml = await buildYaml(repo);
+    } catch (err) {
+      showErrors(["Couldn't make the preview key in this browser. Please update your browser to a more recent version."]);
+      return;
+    } finally {
+      $('ap-build').disabled = false;
+    }
     $('ap-filename').textContent = `${CONFIG_DIR}/${fileName}`;
     $('ap-yaml').textContent = yaml;
     $('ap-open').href = issueUrl(yaml, field('name'));
@@ -269,10 +317,9 @@
   form.addEventListener('input', invalidate);
   form.addEventListener('change', (event) => {
     invalidate();
-    if (event.target.name === 'published') {
-      $('ap-password-group').hidden = isPublished();
-    }
+    if (event.target.name === 'published') $('ap-passphrase-group').hidden = isPublished();
   });
+  const passphrase = passphraseControl('ap', invalidate);
 
   $('ap-lookup').addEventListener('click', lookup);
 
@@ -291,5 +338,51 @@
       button.textContent = 'Select the YAML above and copy it';
     }
     setTimeout(() => (button.textContent = 'Copy YAML'), 2000);
+  });
+
+  // ── Change a package's preview password ─────────────────────────────────
+  const changeForm = $('change-password-form');
+  // From the catalog's "Forgotten password?" link: ?change=<repository URL>.
+  const changeRepo = new URLSearchParams(window.location.search).get('change');
+  if (changeRepo && /^https:\/\//.test(changeRepo)) $('cp-repo-url').value = changeRepo;
+  const invalidateChange = () => {
+    $('cp-preview').hidden = true;
+    $('cp-build').hidden = false;
+  };
+  const newPassphrase = passphraseControl('cp', invalidateChange);
+  changeForm.addEventListener('input', invalidateChange);
+
+  /** The "Change preview password" issue form, filled in. */
+  function changeIssueUrl(yaml, repo) {
+    const params = new URLSearchParams({
+      template: 'change-preview-password.yml',
+      title: `Change preview password: ${repo.path}`,
+      change_file: yaml,
+    });
+    return `https://github.com/${PACKAGES_REPO}/issues/new?${params}`;
+  }
+
+  changeForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const box = $('cp-errors');
+    const repo = parseRepoUrl(changeForm.elements.repo_url.value);
+    box.hidden = !!repo;
+    box.textContent = repo ? '' : 'Enter the repository URL, such as https://github.com/owner/repo.';
+    if (!repo) return;
+
+    $('cp-build').disabled = true;
+    try {
+      const lines = [`repo_url: ${yamlString(repo.url)}`, ...(await previewKeyYaml(newPassphrase()))];
+      const yaml = lines.join('\n') + '\n';
+      $('cp-yaml').textContent = yaml;
+      $('cp-open').href = changeIssueUrl(yaml, repo);
+      $('cp-preview').hidden = false;
+      $('cp-build').hidden = true;
+    } catch (err) {
+      box.textContent = "Couldn't make the preview key in this browser. Please update your browser to a more recent version.";
+      box.hidden = false;
+    } finally {
+      $('cp-build').disabled = false;
+    }
   });
 })();
