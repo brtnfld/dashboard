@@ -642,7 +642,6 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics, previewReportUrl)
 
   let html = `<div class="pw-metrics-container">
     <div class="metrics-header">
-      <h2 class="metrics-main-title">Metrics</h2>
       ${lastUpdatedHTML}
       ${fullReportHTML}
       ${legendHTML}

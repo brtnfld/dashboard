@@ -607,6 +607,35 @@ a:visited {
   }
 }
 
+// The catalog's package view: the "Back to All Software" tab shares a grid
+// cell with the package, in its left margin, so the package is centered
+// under the banner instead of in the space beside the tab.
+.catalog-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  > .wrapper,
+  > .nav-container-single {
+    grid-area: 1 / 1;
+  }
+  > .nav-container-single {
+    justify-self: start;
+    align-self: start;
+    height: auto;
+    z-index: 1;
+  }
+}
+
+// Too narrow for the tab beside the 1000px-wide metrics: put it above them.
+@media (max-width: 1339px) {
+  .catalog-main > .nav-container-single {
+    position: static;
+    margin-bottom: 1rem;
+  }
+  .catalog-main > .wrapper {
+    grid-area: 2 / 1;
+  }
+}
+
 /* Catalog toolbar: the Published checkbox, filter box, sort and page size.
    Bootstrap gives labels, paragraphs and checkboxes different margins, which
    throws them off the row's centre line, so zero them and space with gap. */
