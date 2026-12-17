@@ -201,8 +201,7 @@ function renderPreviewUnlock(repo, repoName, envelope) {
     <form class="preview-unlock" id="preview-unlock">
       <p>
         <span class="fa fa-lock" aria-hidden="true"></span>
-        This package's metrics aren't published yet. Its maintainers can view them with the
-        package's preview password.
+        A preview password is required to view this package's metrics.
       </p>
       <label for="preview-password">Preview password</label>
       <input id="preview-password" class="form-control" type="password" autocomplete="current-password" required />
@@ -223,14 +222,14 @@ function renderPreviewUnlock(repo, repoName, envelope) {
     try {
       const secret = await PreviewKey.unlock(document.getElementById('preview-password').value, envelope);
       if (!secret) {
-        status.textContent = 'That password is not right for this package.';
+        status.textContent = 'Password incorrect.';
         return;
       }
       storePreviewSecret(repoName, secret, document.getElementById('preview-remember').checked);
       await showPreview(repo, repoName, envelope, secret);
     } catch (err) {
       console.error(err);
-      status.textContent = "Couldn't unlock the metrics in this browser. A browser from the last year is needed.";
+      status.textContent = 'This browser does not support unlocking metrics. Please update to a later version.';
     } finally {
       button.disabled = false;
     }
