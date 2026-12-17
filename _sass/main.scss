@@ -374,6 +374,22 @@ a:visited {
   visibility: visible;
 }
 
+// The last menu opens leftwards from its link's right edge. Centered under
+// "News", near the page's right edge, it ran past it, and even hidden it
+// made every page scroll sideways.
+@media (min-width: 801px) {
+  #news .site-dropdown {
+    left: auto;
+    right: 0;
+    transform: translateY(-4px);
+  }
+
+  #news.has-dropdown:hover .site-dropdown,
+  #news.has-dropdown:focus-within .site-dropdown {
+    transform: translateY(0);
+  }
+}
+
 .icon-link {
   align-items: center;
   display: inline-flex;
