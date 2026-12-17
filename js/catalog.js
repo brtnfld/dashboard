@@ -507,7 +507,6 @@ function renderMetrics(metrics, repoName, hasClangTidyMetrics) {
 
   let html = `<div class="pw-metrics-container">
     <div class="metrics-header">
-      <h2 class="metrics-main-title">Metrics</h2>
       ${lastUpdatedHTML}
       ${fullReportHTML}
       ${legendHTML}
