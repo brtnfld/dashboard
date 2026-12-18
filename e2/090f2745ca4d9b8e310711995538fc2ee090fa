@@ -1,0 +1,21 @@
+_layouts/news.html
+  s_83600be5b38911::t_0b8ccd4d923f37 27
+_config.yml
+  s_83600be5b38911::t_0b8ccd4d923f37 15-16,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e2090f2745ca4d9b8e310711995538fc2ee090fa",
+  "prompts": {},
+  "sessions": {
+    "s_83600be5b38911": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58f4e0a9-d6cb-4c59-979c-93cbf73eaabe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
