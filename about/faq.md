@@ -4,13 +4,12 @@ layout: default
 ---
 
 ## {{ page.title }}
-
 {: .page-header .no_toc}
 
 _These FAQs primarily target developers working on the projects being stewarded by CORSA. Don't see your question listed below? Please contact [CORSA](mailto:info@corsa.center)._
 
--   Table of Contents
-    {:toc}
+- Table of Contents
+{:toc}
 
 ### How do I set up a GitHub account?
 
