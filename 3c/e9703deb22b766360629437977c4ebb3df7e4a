@@ -1,0 +1,27 @@
+_sass/main.scss
+  s_83600be5b38911::t_579942d7c72d3c 4533,4541,4560,4569,4607,4618,4631,4639,4644-4645,4667,4675,4734-4735,4739,4756,4801,4819,4841
+  s_83600be5b38911::t_4a3c6adbf2ef0a 4593,4649,4669,4692,4695
+  s_83600be5b38911::t_02badcc8fe116d 772-777
+news/archive.md
+  s_83600be5b38911::t_02badcc8fe116d 32-34
+news/index.md
+  s_83600be5b38911::t_02badcc8fe116d 68-70,72-73,75
+_layouts/news.html
+  s_83600be5b38911::t_02badcc8fe116d 33,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3ce9703deb22b766360629437977c4ebb3df7e4a",
+  "prompts": {},
+  "sessions": {
+    "s_83600be5b38911": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58f4e0a9-d6cb-4c59-979c-93cbf73eaabe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
