@@ -12,7 +12,8 @@ lab_name: "CORSA"
 title: Sustainability Dashboard
 tagline: A hub for showcasing the sustainability of scientific open-source software
 description: "Get the latest news and metadata about scientific software"
-url: "https://corsa-center.github.io/dashboard/"
+# The site's host; baseurl adds /dashboard. corsa-center.github.io redirects here.
+url: "https://corsa.center"
 author: "CORSA Open Source Software <info@corsa.center>"
 twitter:
   username: corsa
@@ -52,7 +53,7 @@ defaults:
       path: ""
     values:
       image:
-        path: /assets/images/logo/corsa-logo.png
+        path: /assets/images/logos/corsa-logo.png
 
 permalink: pretty
 
