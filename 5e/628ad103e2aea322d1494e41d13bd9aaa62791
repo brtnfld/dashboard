@@ -1,0 +1,19 @@
+_sass/main.scss
+  s_83600be5b38911::t_b767cca4e6d1c2 460-462,466,471,476
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e628ad103e2aea322d1494e41d13bd9aaa62791",
+  "prompts": {},
+  "sessions": {
+    "s_83600be5b38911": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58f4e0a9-d6cb-4c59-979c-93cbf73eaabe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
