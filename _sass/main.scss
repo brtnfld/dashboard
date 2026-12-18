@@ -457,18 +457,23 @@ a:visited {
     padding: 18px 24px;
   }
 
+  // Every menu opens from the nav's left edge, under the links. Opened from
+  // its own link, the News menu reached past a phone's right edge, and even
+  // hidden it made every page scroll sideways.
   .main-nav {
     flex-wrap: wrap;
     gap: 10px 20px;
+    position: relative;
   }
 
   .nav-item {
     min-height: 28px;
+    position: static;
   }
 
   .site-dropdown {
     left: 0;
-    top: 30px;
+    top: 100%;
     transform: translateY(-4px);
   }
 
