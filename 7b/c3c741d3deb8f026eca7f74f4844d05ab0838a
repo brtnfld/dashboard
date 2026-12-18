@@ -1,0 +1,21 @@
+about/faq.md
+  s_83600be5b38911::t_7a42c93c85861d 62
+_includes/head.html
+  s_83600be5b38911::t_7a42c93c85861d 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7bc3c741d3deb8f026eca7f74f4844d05ab0838a",
+  "prompts": {},
+  "sessions": {
+    "s_83600be5b38911": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58f4e0a9-d6cb-4c59-979c-93cbf73eaabe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
