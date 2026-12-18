@@ -4493,6 +4493,9 @@ body.dv-visualizer-page .dv-upload-submit {
     box-shadow: none;
     padding: 0;
     margin-top: 0;
+
+    // Side by side below 768px, each chart is too narrow for its legend.
+    @media (max-width: 767px) { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 991px) { grid-template-columns: repeat(2, 1fr); }
@@ -4523,6 +4526,9 @@ body.dv-visualizer-page .dv-upload-submit {
 
 .overall-metrics-container .chart-box {
   height: 350px;
+
+  // More room for the legend on a phone.
+  @media (max-width: 575px) { padding: 12px; }
 }
 
 // =========================================
