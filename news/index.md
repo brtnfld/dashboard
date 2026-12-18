@@ -65,6 +65,11 @@ permalink: /news/
     </article>
     {% endfor %}
 
+    {% if site.posts.size == 0 %}
+    <p class="news-empty">No news has been posted yet. Check back soon.</p>
+    {% endif %}
   </section>
-  
+
+  {% if site.posts.size > 0 %}
   <a class="btn btn-block news-archive-link" href="{{ 'news/archive' | relative_url }}" role="button">See all news in the archive</a>
+  {% endif %}
