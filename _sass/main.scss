@@ -3947,7 +3947,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-hero-heading {
-  font-size: 2.1rem;
+  font-size: 34px;
   font-weight: 700;
   line-height: 1.25;
   color: #1a1a2e !important;
@@ -3956,7 +3956,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-hero-subtitle {
-  font-size: 1.05rem;
+  font-size: 17px;
   color: #555;
   line-height: 1.6;
   margin-bottom: 28px;
@@ -3974,7 +3974,7 @@ body.dv-visualizer-page .contact-us:hover {
   padding: 12px 28px;
   background-color: #007bff;
   color: #ffffff;
-  font-size: 1rem;
+  font-size: 16px;
   font-weight: 600;
   border-radius: 6px;
   text-decoration: none;
@@ -3987,7 +3987,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-hero-secondary-link {
-  font-size: 0.95rem;
+  font-size: 15px;
   font-weight: 500;
   color: #007bff;
   text-decoration: none;
@@ -4013,7 +4013,7 @@ body.dv-visualizer-page .contact-us:hover {
   width: 100%;
   max-width: 430px;
   overflow: hidden;
-  font-size: 0.875rem;
+  font-size: 14px;
 }
 
 .pm-preview-card-header {
@@ -4035,19 +4035,19 @@ body.dv-visualizer-page .contact-us:hover {
 .pm-preview-card-title {
   font-weight: 700;
   color: #222;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .pm-preview-filename {
   color: #888;
-  font-size: 0.78rem;
+  font-size: 12px;
 }
 
 .pm-preview-badge {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -4075,7 +4075,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-preview-stat-value {
-  font-size: 1.35rem;
+  font-size: 22px;
   font-weight: 700;
   color: #1a1a2e;
   line-height: 1;
@@ -4083,7 +4083,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-preview-stat-label {
-  font-size: 0.7rem;
+  font-size: 11px;
   color: #999;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -4098,7 +4098,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-preview-chart-title {
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
   color: #666;
   text-transform: uppercase;
@@ -4130,7 +4130,7 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-preview-bar-label {
-  font-size: 0.62rem;
+  font-size: 10px;
   color: #aaa;
   white-space: nowrap;
 }
@@ -4152,7 +4152,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-preview-fn-name {
   font-family: 'Courier New', Courier, monospace;
-  font-size: 0.78rem;
+  font-size: 12px;
   color: #333;
 }
 
@@ -4164,13 +4164,13 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-preview-fn-score {
-  font-size: 0.82rem;
+  font-size: 13px;
   font-weight: 600;
   color: #444;
 }
 
 .pm-preview-severity {
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -4203,7 +4203,7 @@ body.dv-visualizer-page .contact-us:hover {
   align-items: center;
   justify-content: space-between;
   padding: 18px 20px;
-  font-size: 1rem;
+  font-size: 16px;
   font-weight: 600;
   color: #222;
   cursor: pointer;
@@ -4214,7 +4214,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-accordion-chevron {
   color: #aaa;
-  font-size: 0.85rem;
+  font-size: 14px;
   transition: transform 0.2s ease;
   flex-shrink: 0;
 }
@@ -4224,7 +4224,7 @@ body.dv-visualizer-page .contact-us:hover {
   border-top: 1px solid #eee;
   color: #444;
   line-height: 1.7;
-  font-size: 0.95rem;
+  font-size: 15px;
   ul { padding-left: 22px; margin-bottom: 0; }
   li { margin-bottom: 6px; }
   p:last-child { margin-bottom: 0; }
@@ -4239,7 +4239,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 @media (max-width: 767px) {
   .pm-hero { display: block; }
-  .pm-hero-heading { font-size: 1.6rem; }
+  .pm-hero-heading { font-size: 26px; }
   .pm-hero-text { text-align: center; }
   .pm-hero-actions { justify-content: center; }
   .pm-preview-card { max-width: 100%; }
@@ -4249,7 +4249,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-accordion-subtitle {
   color: #555;
-  font-size: 0.95rem;
+  font-size: 15px;
   margin-bottom: 20px;
 }
 
@@ -4265,13 +4265,13 @@ body.dv-visualizer-page .contact-us:hover {
   background: #f8f9fa;
   border-radius: 6px;
   padding: 16px 18px;
-  p { margin-bottom: 0; font-size: 0.92rem; color: #555; line-height: 1.6; }
+  p { margin-bottom: 0; font-size: 15px; color: #555; line-height: 1.6; }
 }
 
 .pm-step-title {
   font-weight: 700;
   color: #222;
-  font-size: 0.95rem;
+  font-size: 15px;
   margin-bottom: 8px;
 }
 
@@ -4291,20 +4291,20 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-feature-icon {
   display: block;
-  font-size: 1.3rem;
+  font-size: 21px;
   color: #007bff;
   margin-bottom: 10px;
 }
 
 .pm-feature-title {
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 14px;
   color: #222;
   margin-bottom: 4px;
 }
 
 .pm-feature-desc {
-  font-size: 0.8rem;
+  font-size: 13px;
   color: #777;
   line-height: 1.4;
 }
@@ -4321,9 +4321,9 @@ body.dv-visualizer-page .contact-us:hover {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    font-size: 0.95rem;
+    font-size: 15px;
     color: #333;
-    .fa-check-circle { color: #007bff; font-size: 1.05rem; flex-shrink: 0; margin-top: 2px; }
+    .fa-check-circle { color: #007bff; font-size: 17px; flex-shrink: 0; margin-top: 2px; }
   }
 }
 
@@ -4371,7 +4371,7 @@ body.dv-visualizer-page .contact-us:hover {
   transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
   background-repeat: no-repeat;
-  background-position: right 0.7rem center;
+  background-position: right 11px center;
   background-size: 1em;
   &:hover { border-color: #aaa; }
   &:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); }
@@ -4550,15 +4550,16 @@ body.dv-visualizer-page .contact-us:hover {
   @media (max-width: 575px) { grid-template-columns: 1fr; }
 }
 
-.overall-metrics-name {
-  font-size: 0.82rem;
+// Scoped to beat the older .code-metric-overview h3 and p rules above.
+.code-metric-overview .overall-metrics-name {
+  font-size: 13px;
   font-weight: 600;
   color: #007bff;
   margin: 0 0 6px 0;
 }
 
-.overall-metrics-value {
-  font-size: 1.5rem;
+.code-metric-overview .overall-metrics-value {
+  font-size: 24px;
   font-weight: 700;
   color: #1a1a2e;
   line-height: 1;
@@ -4567,7 +4568,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 .overall-metrics-function-name,
 .overall-metrics-file-name {
-  font-size: 0.75rem;
+  font-size: 12px;
   color: #555;
 }
 
@@ -4935,7 +4936,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-path-back {
   display: inline-block;
-  font-size: 0.875rem;
+  font-size: 14px;
   color: #555;
   text-decoration: none;
   margin-bottom: 20px;
@@ -4945,7 +4946,7 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-path-title {
   text-align: center;
-  font-size: 1.75rem;
+  font-size: 28px;
   font-weight: 700;
   color: #1a1a2e;
   margin: 0 0 10px;
@@ -4953,14 +4954,14 @@ body.dv-visualizer-page .contact-us:hover {
 
 .pm-path-page-subtitle {
   text-align: center;
-  font-size: 0.95rem;
+  font-size: 15px;
   color: #666;
   margin: 0 0 28px;
 }
 
 .pm-path-choose {
   text-align: center;
-  font-size: 1.15rem;
+  font-size: 18px;
   font-weight: 700;
   color: #222;
   margin: 0 0 20px;
@@ -4992,19 +4993,19 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-path-card-icon {
-  font-size: 1.3rem;
+  font-size: 21px;
   color: #007bff;
 }
 
 .pm-path-card-title {
-  font-size: 0.95rem;
+  font-size: 15px;
   font-weight: 700;
   color: #222;
   margin: 0;
 }
 
 .pm-path-card-desc {
-  font-size: 0.85rem;
+  font-size: 14px;
   color: #666;
   line-height: 1.5;
   flex-grow: 1;
@@ -5018,7 +5019,7 @@ body.dv-visualizer-page .contact-us:hover {
   padding: 9px 16px;
   background-color: #007bff;
   color: #ffffff;
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
   border: none;
   border-radius: 6px;
@@ -5057,12 +5058,12 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-path-dz-icon {
-  font-size: 1.4rem;
+  font-size: 22px;
   color: #aaa;
 }
 
 .pm-path-dz-text {
-  font-size: 0.85rem;
+  font-size: 14px;
   color: #666;
 }
 
@@ -5082,7 +5083,7 @@ body.dv-visualizer-page .contact-us:hover {
   width: 100%;
   box-sizing: border-box;
   padding: 8px 12px;
-  font-size: 0.875rem;
+  font-size: 14px;
   border: 1px solid #ccc;
   border-radius: 6px;
   margin-bottom: 10px;
@@ -5111,24 +5112,24 @@ body.dv-visualizer-page .contact-us:hover {
 }
 
 .pm-path-footer-icon {
-  font-size: 1.2rem;
+  font-size: 19px;
   color: #007bff;
   margin-bottom: 4px;
 }
 
 .pm-path-footer-title {
-  font-size: 0.95rem;
+  font-size: 15px;
   color: #222;
 }
 
 .pm-path-footer-desc {
-  font-size: 0.85rem;
+  font-size: 14px;
   color: #666;
   margin: 0;
 }
 
 .pm-path-footer-link {
-  font-size: 0.875rem;
+  font-size: 14px;
   font-weight: 600;
   color: #007bff;
   text-decoration: none;
@@ -5141,7 +5142,7 @@ body.dv-visualizer-page .contact-us:hover {
 .pm-upload-example-row {
   text-align: center;
   margin: 12px 0 4px;
-  font-size: 0.9rem;
+  font-size: 14px;
   color: #666;
 }
 
@@ -5150,7 +5151,7 @@ body.dv-visualizer-page .contact-us:hover {
   border: none;
   padding: 0;
   color: #007bff;
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
