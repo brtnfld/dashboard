@@ -107,7 +107,8 @@ function draw_force_graph(areaID, adjacentAreaID) {
     const svg = d3
     .select('.' + adjacentAreaID)
     .attr('width', treeWidth)
-    .attr('height', treeHeight);
+    .attr('height', treeHeight)
+    .attr('viewBox', [0, 0, treeWidth, treeHeight]);
 
     // Should always represent the current set of nodes and links being displayed
     let nodes = data.dependent_nodes;
