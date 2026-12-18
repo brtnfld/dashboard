@@ -6,29 +6,12 @@ layout: compress
 <html lang="en">
   <head>
     {% include head.html %}
-    <script async id="twitter-wjs" src="https://platform.twitter.com/widgets.js"></script>
   </head>
 
   <body class="static-text">
     {% include header.html %}
     <!-- prettier-ignore -->
     <main id="content" class="container flex-container">
-      <div class="twitterFeed">
-        <div class="tweet-border">
-          <h4 class="twitter-title">Latest from Twitter</h4>
-          <a
-            class="twitter-timeline"
-            data-chrome="nofooter noheader noborders"
-            href="https://twitter.com/{{site.twitter.username}}"
-            data-tweet-limit="2"
-          ></a>
-          <div>
-            <a href="https://twitter.com/{{site.twitter.username}}" class="twitter-follow-button" data-show-count="false"
-              >Follow @{{site.twitter.username}}</a
-            >
-          </div>
-        </div>
-      </div>
       <div class="vertical-flex">
         {% if site.posts.size > 0 %}
         <div class="filterBtnGroup btn-group" role="group">
@@ -44,13 +27,6 @@ layout: compress
         </div>
         {% endif %}
         {{ content }}
-      </div>
-      <div class="twitterFeed-mobile">
-        <h4 class="twitter-title">Latest from Twitter</h4>
-        <a class="twitter-timeline" data-chrome="nofooter noheader" href="https://twitter.com/{{site.twitter.username}}" data-tweet-limit="2"></a>
-        <a href="https://twitter.com/{{site.twitter.username}}" class="twitter-follow-button" data-show-count="false"
-          >Follow @{{site.twitter.username}}</a
-        >
       </div>
     </main>
     <!-- prettier-ignore -->

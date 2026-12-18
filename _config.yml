@@ -15,8 +15,6 @@ description: "Get the latest news and metadata about scientific software"
 # The site's host; baseurl adds /dashboard. corsa-center.github.io redirects here.
 url: "https://corsa.center"
 author: "CORSA Open Source Software <info@corsa.center>"
-twitter:
-  username: corsa
 
 # google_site_verification: 477TVoInt3HiUgSl_hU4rb5_JrgNMKK5Rl-KPMUClpQ
 
