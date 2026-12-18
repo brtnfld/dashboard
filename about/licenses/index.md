@@ -4,11 +4,10 @@ layout: default
 ---
 
 ## {{ page.title }}
-
 {: .page-header .no_toc}
 
--   Table of Contents
-    {:toc}
+- Table of Contents
+{:toc}
 
 _This page contains information meant for projects with instructions for
 how to mark their source code projects. It is not intended to serve as legal
