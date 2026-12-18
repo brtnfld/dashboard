@@ -29,4 +29,7 @@ permalink: /news/archive/
         </div>
     {% endfor %}
 
+    {% if site.posts.size == 0 %}
+    <p class="news-empty">No news has been posted yet. Check back soon.</p>
+    {% endif %}
 </div>

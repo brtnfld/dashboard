@@ -30,6 +30,7 @@ layout: compress
         </div>
       </div>
       <div class="vertical-flex">
+        {% if site.posts.size > 0 %}
         <div class="filterBtnGroup btn-group" role="group">
           <button class="btn btn-default" id="allB">All</button>
           <button class="btn btn-default" id="event">Events</button>
@@ -41,6 +42,7 @@ layout: compress
           <button class="btn btn-default" id="story">Stories</button>
           <button class="btn btn-default" id="this-website">Meta</button>
         </div>
+        {% endif %}
         {{ content }}
       </div>
       <div class="twitterFeed-mobile">
