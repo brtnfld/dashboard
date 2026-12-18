@@ -190,8 +190,10 @@ a:visited {
   font-size: 14px;
 }
 
+// Narrow enough to stay clear of the "Back to All Software" tab in the left margin.
 .catalog-unpublished-notice {
-  margin: 2em 0;
+  max-width: 40em;
+  margin: 2em auto;
   color: #57606a;
 }
 
