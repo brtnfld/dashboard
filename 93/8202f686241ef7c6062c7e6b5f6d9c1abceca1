@@ -1,0 +1,27 @@
+js/explore/dependencies/force_spackGraph.js
+  s_83600be5b38911::t_3f11a546fe5b47 110
+  s_83600be5b38911::t_70a7bc6682de8a 111
+_sass/graphstyle.scss
+  s_83600be5b38911::t_3f11a546fe5b47 113-120
+_sass/main.scss
+  s_83600be5b38911::t_3f11a546fe5b47 200-202,204-205
+  s_83600be5b38911::t_576ab9b774ec68 203
+js/explore/dependencies/force_dependencyGraph.js
+  s_83600be5b38911::t_3f11a546fe5b47 1166-1167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "938202f686241ef7c6062c7e6b5f6d9c1abceca1",
+  "prompts": {},
+  "sessions": {
+    "s_83600be5b38911": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "58f4e0a9-d6cb-4c59-979c-93cbf73eaabe",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "M. Scot Breitenfeld <brtnfld@hdfgroup.org>"
+    }
+  }
+}
