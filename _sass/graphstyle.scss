@@ -110,3 +110,11 @@ rect {
   font: Impact;
   pointer-events: all;
 }
+
+// The dependency graphs draw at a fixed size; on a narrower screen, scale
+// them down to fit (each has a viewBox) instead of overflowing the page.
+svg.forceGraph,
+svg.connectionsTree {
+  height: auto;
+  max-width: 100%;
+}

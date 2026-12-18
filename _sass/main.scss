@@ -197,6 +197,12 @@ a:visited {
   color: #57606a;
 }
 
+// Off the screen's edges on phones, where the max-widths don't apply.
+.catalog-unpublished-notice,
+.preview-unlock {
+  width: calc(100% - 32px);
+}
+
 .catalog-unpublished-notice .fa-lock,
 .preview-unlock .fa-lock {
   margin-right: 0.4em;

@@ -1163,7 +1163,8 @@ function draw_force_graph(areaID, adjacentAreaID) {
     const svg = d3
       .select('.' + adjacentAreaID)
       .attr('width', treeWidth)
-      .attr('height', treeHeight);
+      .attr('height', treeHeight)
+      .attr('viewBox', [0, 0, treeWidth, treeHeight]);
 
     svg
       .append('polyline')
